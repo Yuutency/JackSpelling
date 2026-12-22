@@ -32,3 +32,9 @@ button.danger { border-color: #c92a2a; color: #c92a2a; margin-top: 48px; }
 .recorder { display: inline-flex; gap: 8px; align-items: center; }
 .recorder button { font-size: 1.1rem; min-height: 48px; }
 button.danger-inline { background: #c92a2a; border-color: #c92a2a; color: #fff; }
+.panel { width: min(900px, 100%); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.panel textarea { width: 100%; font: inherit; font-size: 1.4rem; padding: 8px; border-radius: 12px; border: 3px solid #1c7ed6; }
+.words { list-style: none; padding: 0; margin: 0; width: 100%; }
+.words li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; text-align: left; }
+.words button { font-size: 1.1rem; min-height: 48px; }
+.tabs button { font-size: 1.1rem; }

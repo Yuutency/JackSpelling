@@ -9,6 +9,7 @@ import { loadLog, loadMeta, replaceAll, emptyData, type Meta } from '../store/db
 import { hasDutchVoice, speechFailed } from '../audio/speak';
 import type { Attempt } from '../rules/types';
 
+vi.mock('../audio/say', () => ({ say: vi.fn(), stopSaying: vi.fn(), PHRASES: [] }));
 vi.mock('../audio/speak', () => ({ forgetSpeechFailure: () => localStorage.removeItem('woordagent-stem-mislukt'), speechFailed: vi.fn(() => false), hasDutchVoice: vi.fn(async () => true), speak: vi.fn(), LOCK_MS: 2000 }));
 
 const a = (wordId: string, correct = true, kind: Attempt['kind'] = 'monster', day = '2026-12-22'): Attempt => ({
@@ -33,7 +34,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const show = (onChanged = vi.fn()) => render(<Papa meta={meta} log={log} onChanged={onChanged} onBack={() => {}} />);
+const tab = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const show = (onChanged = vi.fn(), open = 'Back-up') => {
+  render(<Papa meta={meta} log={log} onChanged={onChanged} onBack={() => {}} />);
+  tab(open);
+};
 const choose = (content: string) => {
   const input = screen.getByLabelText('Back-up terugzetten') as HTMLInputElement;
   Object.defineProperty(input, 'files', { value: [{ text: async () => content }], configurable: true });
@@ -56,7 +61,7 @@ test('opens after holding 3 seconds, not after 1', () => {
 });
 
 test('shows share correct overall and per word, without extra attempts', () => {
-  show();
+  show(vi.fn(), 'Resultaten');
   expect(screen.getByText('2 van 3 juist (67%)')).toBeTruthy();
   expect(screen.getByRole('row', { name: 'maan 1 van 2' })).toBeTruthy();
   expect(screen.getByRole('row', { name: 'man 1 van 1' })).toBeTruthy();
@@ -148,4 +153,11 @@ describe('needsBackup', () => {
   test('counts only days after the last backup', () => {
     expect(needsBackup({ ...meta, lastExport: '2026-12-12' }, days(6))).toBe(false);
   });
+});
+
+test('has a tab for words, recordings and checking', async () => {
+  show(vi.fn(), 'Woorden');
+  expect(screen.getByLabelText('Woorden plakken, één per regel')).toBeTruthy();
+  tab('Opnames');
+  expect(await screen.findByText(/ingesproken/)).toBeTruthy();
 });

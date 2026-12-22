@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { WORDS } from '../data/words';
 import { dayKey, replay } from '../rules/progress';
-import { extraRound, planRound, type Item } from '../rules/round';
-import type { Attempt } from '../rules/types';
-import { addAttempt, DB_BLOCKED, loadLog, loadMeta, saveMeta, type Meta } from '../store/db';
+import { allWords, extraRound, planRound, type Item } from '../rules/round';
+import type { Attempt, CustomWord } from '../rules/types';
+import { addAttempt, DB_BLOCKED, loadLog, loadMeta, loadWords, saveMeta, type Meta } from '../store/db';
 import { FirstStart } from './FirstStart';
 import { HoldButton } from './HoldButton';
 import { Home } from './Home';
@@ -15,7 +15,7 @@ import { needsBackup } from '../store/backup';
 type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'play'; items: Item[]; round: number };
 
 export function App() {
-  const [data, setData] = useState<{ meta: Meta; log: Attempt[] } | null>(null);
+  const [data, setData] = useState<{ meta: Meta; log: Attempt[]; own: CustomWord[] } | null>(null);
   const [view, setView] = useState<View>({ name: 'home' });
   const [failed, setFailed] = useState(false);
   const [busyElsewhere, setBusyElsewhere] = useState(false);
@@ -23,7 +23,7 @@ export function App() {
   const [, setSeen] = useState(0);
 
   async function reload() {
-    setData({ meta: await loadMeta(), log: await loadLog() });
+    setData({ meta: await loadMeta(), log: await loadLog(), own: await loadWords() });
   }
 
   useEffect(() => {
@@ -42,7 +42,8 @@ export function App() {
   if (busyElsewhere) return <p class="screen big">Sluit de app en open ze opnieuw.</p>;
   if (failed) return <p class="screen big">De opslag lukt niet. Sluit de app en probeer opnieuw.</p>;
   if (!data) return null;
-  const { meta, log } = data;
+  const { meta, log, own } = data;
+  const words = allWords(WORDS, own);
 
   async function record(a: Attempt) {
     await addAttempt(a);
@@ -52,7 +53,7 @@ export function App() {
   async function finishIntro(name: string) {
     const next = { ...meta, name, introSeen: true };
     await saveMeta(next);
-    setData({ meta: next, log });
+    setData({ meta: next, log, own });
     setView({ name: 'home' });
   }
 
@@ -73,7 +74,7 @@ export function App() {
         items={view.items}
         progress={progress}
         record={record}
-        onExtra={() => play(extraRound(WORDS, log, today()))}
+        onExtra={() => play(extraRound(words, log, today()))}
         onDone={home}
       />
     );
@@ -82,9 +83,9 @@ export function App() {
     <Home
       name={meta.name}
       progress={progress}
-      canPlay={planRound(WORDS, log, today()).length > 0}
-      onStart={() => play(planRound(WORDS, log, today()))}
-      onExtra={() => play(extraRound(WORDS, log, today()))}
+      canPlay={planRound(words, log, today()).length > 0}
+      onStart={() => play(planRound(words, log, today()))}
+      onExtra={() => play(extraRound(words, log, today()))}
       onTeam={() => setView({ name: 'team' })}
       onIntro={() => setView({ name: 'intro' })}
     >

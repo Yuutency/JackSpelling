@@ -4,6 +4,10 @@ import { dayKey } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
 import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
+import { PapaRecordings } from './PapaRecordings';
+import { PapaWords } from './PapaWords';
+
+const TABS = ['Resultaten', 'Woorden', 'Opnames', 'Back-up'] as const;
 
 interface Props {
   meta: Meta;
@@ -25,9 +29,10 @@ async function download() {
 export function Papa({ meta, log, onChanged, onBack }: Props) {
   const [voice, setVoice] = useState(true);
   const [message, setMessage] = useState('');
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Resultaten');
   useEffect(() => void hasDutchVoice().then(setVoice), []);
 
-  const counted = log.filter((t) => t.kind !== 'extra');
+  const counted = log.filter((t) => t.kind !== 'extra' && t.judge !== 'papa');
   const right = counted.filter((t) => t.correct).length;
   const words = new Map<string, { right: number; total: number }>();
   for (const t of counted) {
@@ -79,26 +84,41 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
       <h1>Papahoek</h1>
       {!voice && <p class="big">Geen Nederlandse stem gevonden. Installeer "Nederlands (België)" bij tekst-naar-spraak.</p>}
       {speechFailed() && <p class="big">De stem werkte niet. Controleer de tekst-naar-spraak, ook zonder internet.</p>}
-      <div class="row">
-        <button onClick={() => void makeBackup()}>Back-up maken</button>
-        <label class="file">
-          Back-up terugzetten
-          <input type="file" accept=".json,application/json" onChange={(e) => void restore(e.currentTarget)} />
-        </label>
+      <div class="row tabs">
+        {TABS.map((name) => (
+          <button key={name} class={tab === name ? 'primary' : ''} onClick={() => setTab(name)}>{name}</button>
+        ))}
       </div>
-      {message && <p>{message}</p>}
-      <p>{`${right} van ${counted.length} juist (${counted.length ? Math.round((100 * right) / counted.length) : 0}%)`}</p>
-      {rows.length > 0 && (
-        <table>
-          <tbody>
-            {rows.map(([id, w]) => (
-              <tr key={id} aria-label={`${id} ${w.right} van ${w.total}`}>
-                <td>{id}</td>
-                <td>{w.right} van {w.total}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {tab === 'Resultaten' && (
+        <>
+          <p>{`${right} van ${counted.length} juist (${counted.length ? Math.round((100 * right) / counted.length) : 0}%)`}</p>
+          {rows.length > 0 && (
+            <table>
+              <tbody>
+                {rows.map(([id, w]) => (
+                  <tr key={id} aria-label={`${id} ${w.right} van ${w.total}`}>
+                    <td>{id}</td>
+                    <td>{w.right} van {w.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+      {tab === 'Woorden' && <PapaWords onChanged={() => void onChanged()} />}
+      {tab === 'Opnames' && <PapaRecordings name={meta.name} />}
+      {tab === 'Back-up' && (
+        <>
+          <div class="row">
+            <button onClick={() => void makeBackup()}>Back-up maken</button>
+            <label class="file">
+              Back-up terugzetten
+              <input type="file" accept=".json,application/json" onChange={(e) => void restore(e.currentTarget)} />
+            </label>
+          </div>
+          {message && <p>{message}</p>}
+        </>
       )}
       <button class="primary" onClick={onBack}>Terug</button>
       <button class="danger" onClick={() => void wipe()}>Alles wissen</button>
