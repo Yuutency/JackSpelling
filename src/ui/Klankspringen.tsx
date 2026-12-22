@@ -5,6 +5,7 @@ import { dayKey, type Progress } from '../rules/progress';
 import type { Item } from '../rules/round';
 import type { Attempt, Length } from '../rules/types';
 import { CaseClosed } from './CaseClosed';
+import { Celebration } from './Celebration';
 
 interface Props {
   items: Item[];
@@ -12,9 +13,11 @@ interface Props {
   record: (a: Attempt) => Promise<void>;
   onExtra: () => void;
   onDone: () => void;
+  /** more missions follow: called instead of showing the end screen */
+  onFinish?: () => void;
 }
 
-export function Klankspringen({ items, progress, record, onExtra, onDone }: Props) {
+export function Klankspringen({ items, progress, record, onExtra, onDone, onFinish }: Props) {
   const [queue, setQueue] = useState(items);
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
@@ -69,17 +72,15 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (progress.rank && progress.rank !== seenRank) {
-    return (
-      <div class="screen celebrate">
-        <h1>Nieuwe rang: {progress.rank}!</h1>
-        <p class="big">Kies het gezinsspel of de film.</p>
-        <button class="primary" onClick={() => setSeenRank(progress.rank)}>Verder</button>
-      </div>
-    );
-  }
+  const celebrate = !!progress.rank && progress.rank !== seenRank;
+  useEffect(() => {
+    if (!item && !celebrate) onFinish?.();
+  }, [item, celebrate]);
+
+  if (celebrate) return <Celebration rank={progress.rank!} onNext={() => setSeenRank(progress.rank)} />;
 
   if (!item) {
+    if (onFinish) return null;
     const changed = [...progress.monsters.values()].filter((m) => start.monsters.get(m.wordId)?.step !== m.step);
     return <CaseClosed changed={changed} onExtra={onExtra} onDone={onDone} />;
   }

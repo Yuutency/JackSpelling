@@ -46,6 +46,9 @@ test('the next day the app offers a new mission when it comes back into view', a
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 11, 22, 18));
   await saveMeta({ name: 'Sam', introSeen: true });
+  for (let i = 0; i < 3; i++) {
+    await addAttempt({ at: 0, day: '2026-12-22', wordId: `s${i}`, mission: 'schrijven', correct: true, judge: 'self', kind: 'oefen' });
+  }
   for (let i = 0; i < 10; i++) {
     await addAttempt({ at: 0, day: '2026-12-22', wordId: `w${i}`, mission: 'klankspringen', correct: true, judge: 'app', kind: 'oefen' });
   }

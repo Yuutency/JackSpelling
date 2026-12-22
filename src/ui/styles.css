@@ -38,3 +38,4 @@ button.danger-inline { background: #c92a2a; border-color: #c92a2a; color: #fff; 
 .words li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; text-align: left; }
 .words button { font-size: 1.1rem; min-height: 48px; }
 .tabs button { font-size: 1.1rem; }
+.pad { width: min(900px, 100%); aspect-ratio: 3 / 1; background: #fff; border: 3px solid #1c7ed6; border-radius: 16px; touch-action: none; }

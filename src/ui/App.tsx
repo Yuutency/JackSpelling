@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'preact/hooks';
 import { WORDS } from '../data/words';
 import { dayKey, replay } from '../rules/progress';
-import { allWords, extraRound, planRound, type Item } from '../rules/round';
+import { allWords, extraRound, planRound, planWriting, type Item } from '../rules/round';
 import type { Attempt, CustomWord } from '../rules/types';
 import { addAttempt, DB_BLOCKED, loadLog, loadMeta, loadWords, saveMeta, type Meta } from '../store/db';
 import { FirstStart } from './FirstStart';
 import { HoldButton } from './HoldButton';
 import { Home } from './Home';
-import { Klankspringen } from './Klankspringen';
+import { Mission } from './Mission';
 import { Papa } from './Papa';
 import { Team } from './Team';
 import { needsBackup } from '../store/backup';
 
-type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'play'; items: Item[]; round: number };
+type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'play'; items: Item[]; extra: boolean; round: number };
 
 export function App() {
   const [data, setData] = useState<{ meta: Meta; log: Attempt[]; own: CustomWord[] } | null>(null);
@@ -58,7 +58,7 @@ export function App() {
   }
 
   const home = () => setView({ name: 'home' });
-  const play = (items: Item[]) => setView({ name: 'play', items, round: Date.now() });
+  const play = (items: Item[], extra = false) => setView({ name: 'play', items, extra, round: Date.now() });
   const today = () => dayKey(new Date());
 
   if (!meta.introSeen) return <FirstStart onDone={finishIntro} />;
@@ -69,12 +69,13 @@ export function App() {
   if (view.name === 'papa') return <Papa meta={meta} log={log} onChanged={reload} onBack={home} />;
   if (view.name === 'play') {
     return (
-      <Klankspringen
+      <Mission
         key={view.round}
         items={view.items}
+        planWriting={() => (view.extra ? [] : planWriting(words, log, today()))}
         progress={progress}
         record={record}
-        onExtra={() => play(extraRound(words, log, today()))}
+        onExtra={() => play(extraRound(words, log, today()), true)}
         onDone={home}
       />
     );
@@ -83,9 +84,9 @@ export function App() {
     <Home
       name={meta.name}
       progress={progress}
-      canPlay={planRound(words, log, today()).length > 0}
+      canPlay={planRound(words, log, today()).length > 0 || planWriting(words, log, today()).length > 0}
       onStart={() => play(planRound(words, log, today()))}
-      onExtra={() => play(extraRound(words, log, today()))}
+      onExtra={() => play(extraRound(words, log, today()), true)}
       onTeam={() => setView({ name: 'team' })}
       onIntro={() => setView({ name: 'intro' })}
     >
