@@ -18,6 +18,7 @@ export function App() {
   const [data, setData] = useState<{ meta: Meta; log: Attempt[] } | null>(null);
   const [view, setView] = useState<View>({ name: 'home' });
   const [failed, setFailed] = useState(false);
+  const [busyElsewhere, setBusyElsewhere] = useState(false);
   // the tablet can resume this page days later: recompute what "today" offers
   const [, setSeen] = useState(0);
 
@@ -30,7 +31,7 @@ export function App() {
     reload().catch(() => setFailed(true));
     const onShow = () => document.visibilityState === 'visible' && setSeen(Date.now());
     document.addEventListener('visibilitychange', onShow);
-    const onBlocked = () => setFailed(true);
+    const onBlocked = () => setBusyElsewhere(true);
     window.addEventListener(DB_BLOCKED, onBlocked);
     return () => {
       document.removeEventListener('visibilitychange', onShow);
@@ -38,6 +39,7 @@ export function App() {
     };
   }, []);
 
+  if (busyElsewhere) return <p class="screen big">Sluit de app en open ze opnieuw.</p>;
   if (failed) return <p class="screen big">De opslag lukt niet. Sluit de app en probeer opnieuw.</p>;
   if (!data) return null;
   const { meta, log } = data;

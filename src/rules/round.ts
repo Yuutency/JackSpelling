@@ -90,14 +90,18 @@ export function planWriting(words: Word[], log: Attempt[], today: string, random
   let places = Math.max(0, NEW_PER_DAY - scoutedOn(log, today).size);
 
   const open = shuffle(words.filter((w) => !done.has(w.id)), random);
-  const due = open.filter((w) => monsters.has(w.id) && isDue(monsters.get(w.id)!, today)).sort(byUrgency(monsters));
+  const writable = (m: Monster) => m.lastWrong || (!m.waiting && isDue(m, today));
+  const due = open.filter((w) => monsters.has(w.id) && writable(monsters.get(w.id)!)).sort(byUrgency(monsters));
   const fresh = open.filter((w) => w.custom && !monsters.has(w.id));
-  const ordered = [
+  // Klankspringen kept a new place for a pasted word without lang/kort: it must be used here
+  const promised = places > 0 ? fresh.find((w) => !w.answer) : undefined;
+  const rest = [
     // pasted words first: those without lang/kort have no other mission
     ...[...due, ...fresh].filter((w) => w.custom).sort((a, b) => Number(!!a.answer) - Number(!!b.answer)),
     ...due.filter((w) => !w.custom),
     ...open.filter((w) => !due.includes(w) && !fresh.includes(w)),
   ];
+  const ordered = promised ? [promised, ...rest.filter((w) => w !== promised)] : rest;
 
   const items: Item[] = ordered.slice(0, size).map((word) => {
     let kind: Kind = due.includes(word) ? 'monster' : 'oefen';

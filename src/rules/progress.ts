@@ -2,7 +2,14 @@ import type { Attempt } from './types';
 
 export type Step = 1 | 2 | 3 | 4;
 export type Rank = 'Klankridder' | 'Woordmeester' | 'Leeskampioen';
-export interface Monster { wordId: string; step: Step; stepDay: string; lastWrong: boolean }
+export interface Monster {
+  wordId: string;
+  step: Step;
+  stepDay: string;
+  lastWrong: boolean;
+  /** written well enough for Basisspeler, papa has not looked yet */
+  waiting?: boolean;
+}
 export interface Progress {
   monsters: Map<string, Monster>;
   points: number;
@@ -49,6 +56,7 @@ export function replay(log: Attempt[]): Progress {
       // a review of earlier writing: its day is the day of writing, and it never takes anything back
       const reviewed = monsters.get(t.wordId);
       if (!reviewed) continue;
+      reviewed.waiting = false;
       if (!t.correct) reviewed.lastWrong = true;
       else if (reviewed.step === 3 && daysBetween(reviewed.stepDay, t.day) >= GAP_DAYS[3]) {
         reviewed.step = 4;
@@ -76,6 +84,7 @@ export function replay(log: Attempt[]): Progress {
     // the tablet date was ahead and got corrected: start counting again from today
     if (daysBetween(m.stepDay, t.day) < 0) m.stepDay = t.day;
     if (t.kind !== 'monster') continue;
+    if (t.judge === 'self' && t.correct && m.step === 3 && daysBetween(m.stepDay, t.day) >= GAP_DAYS[3]) m.waiting = true;
     // his own judgement stops at Op de bank
     if (t.correct && m.step < (t.judge === 'self' ? 3 : 4) && daysBetween(m.stepDay, t.day) >= GAP_DAYS[m.step as 1 | 2 | 3]) {
       m.step = (m.step + 1) as Step;

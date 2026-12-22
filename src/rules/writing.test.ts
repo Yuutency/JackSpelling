@@ -88,3 +88,30 @@ describe('rounds with own words', () => {
     expect(ids(extraRound(words(custom('fiets')), [self(1, 'fiets')], d(1)))).toEqual([]);
   });
 });
+
+describe('review findings', () => {
+  const pasted = ['fiets', 'deur', 'neus', 'huis', 'boek'].map((id, i) => custom(id, { addedAt: i }));
+  const all = allWords(WORDS, pasted);
+  const step3 = (id: string) => [self(1, id), self(2, id), self(4, id)];
+  const three = ['fiets', 'deur', 'neus'];
+
+  test('words waiting for papa do not crowd out new pasted words', () => {
+    const log = [...three.flatMap(step3), ...three.map((id) => self(8, id))];
+    for (let i = 0; i < 20; i++) {
+      const picked = ids(planWriting(all, log, d(9)));
+      expect(picked).toEqual(expect.arrayContaining(['huis', 'boek']));
+    }
+  });
+
+  test('a free new place always goes to a new pasted word, even with 3 due', () => {
+    const log = three.map((id) => self(1, id));
+    for (let i = 0; i < 20; i++) {
+      expect(ids(planWriting(all, log, d(2)), 'monster').some((id) => id === 'huis' || id === 'boek')).toBe(true);
+    }
+  });
+
+  test('a rejected word is due again', () => {
+    const log = [...step3('fiets'), self(8, 'fiets'), papa(8, false, 'fiets')];
+    expect(ids(planWriting(all, log, d(9)), 'monster')).toContain('fiets');
+  });
+});

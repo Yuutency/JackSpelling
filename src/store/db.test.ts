@@ -134,3 +134,11 @@ test('upgrade from version 1 keeps attempts and meta', async () => {
   expect(await fresh.loadMeta()).toEqual({ name: 'Sam', introSeen: true });
   expect(await fresh.loadWords()).toEqual([]);
 });
+
+test('a replace that fails halfway keeps everything', async () => {
+  const fresh = await import('./db');
+  await fresh.replaceAll(fresh.emptyData());
+  await fresh.addAttempt(a('maan'));
+  await expect(fresh.replaceAll({ ...fresh.emptyData(), words: [{ text: 'x' } as never] })).rejects.toThrow();
+  expect(await fresh.loadLog()).toHaveLength(1);
+});

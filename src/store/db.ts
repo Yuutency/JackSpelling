@@ -144,11 +144,18 @@ export async function replaceAll(data: BackupData): Promise<void> {
   const drawings = await Promise.all(data.drawings.map(async (d) => ({ ...d, png: await toBytes(d.png) })));
   const stores = ['attempts', 'meta', 'words', 'recordings', 'drawings'] as const;
   const tx = (await open()).transaction([...stores], 'readwrite');
-  for (const name of stores) await tx.objectStore(name).clear();
-  for (const a of data.attempts) await tx.objectStore('attempts').add(a);
-  await tx.objectStore('meta').put(data.meta, 'meta');
-  for (const w of data.words) await tx.objectStore('words').put(w);
-  for (const [text, value] of recordings) await tx.objectStore('recordings').put(value, text);
-  for (const d of drawings) await tx.objectStore('drawings').put(d);
-  await tx.done;
+  try {
+    for (const name of stores) await tx.objectStore(name).clear();
+    for (const a of data.attempts) await tx.objectStore('attempts').add(a);
+    await tx.objectStore('meta').put(data.meta, 'meta');
+    for (const w of data.words) await tx.objectStore('words').put(w);
+    for (const [text, value] of recordings) await tx.objectStore('recordings').put(value, text);
+    for (const d of drawings) await tx.objectStore('drawings').put(d);
+    await tx.done;
+  } catch (e) {
+    // without this the clears would still be committed
+    tx.done.catch(() => {});
+    try { tx.abort(); } catch { /* already finished */ }
+    throw e;
+  }
 }
