@@ -162,3 +162,11 @@ test('has a tab for words, recordings and checking', async () => {
   tab('Opnames');
   expect(await screen.findByText(/ingesproken/)).toBeTruthy();
 });
+
+test('a failed wipe is visible on every tab', async () => {
+  vi.stubGlobal('confirm', vi.fn(() => true));
+  URL.createObjectURL = vi.fn(() => { throw new Error('nee'); });
+  show(vi.fn(), 'Resultaten');
+  wipe();
+  expect(await screen.findByText('Wissen is niet gelukt.')).toBeTruthy();
+});

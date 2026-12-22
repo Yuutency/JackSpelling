@@ -65,7 +65,7 @@ export function PapaWords({ onChanged }: { onChanged: () => void }) {
             {choosing?.id === w.id && (
               <span class="row">
                 <span>Welke klinker?</span>
-                {[...w.text.matchAll(/[aeiouáéëïöü]+/g)].map((m) => (
+                {[...w.text.matchAll(/[aeiouàáâäèéêëìíîïòóôöùúûü]+/g)].map((m) => (
                   <button key={m.index} onClick={() => void set(w, choosing.answer, [m.index, m.index + m[0].length])}>{m[0]}</button>
                 ))}
               </span>

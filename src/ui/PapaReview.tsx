@@ -7,9 +7,15 @@ export function PapaReview({ onChanged }: { onChanged: () => void }) {
   const [url, setUrl] = useState('');
   const [message, setMessage] = useState('');
   const busy = useRef(false);
+  const shownAt = useRef(0);
   const current = waiting?.[0];
 
-  const load = async () => setWaiting((await loadDrawings()).filter((d) => !d.reviewed));
+  async function load() {
+    const open = (await loadDrawings()).filter((d) => !d.reviewed);
+    // set before the drawing is on screen: effects run too late for a fast tap
+    shownAt.current = Date.now();
+    setWaiting(open);
+  }
   useEffect(() => void load(), []);
 
   useEffect(() => {
@@ -20,7 +26,7 @@ export function PapaReview({ onChanged }: { onChanged: () => void }) {
   }, [current?.id]);
 
   async function judge(d: Drawing, correct: boolean) {
-    if (busy.current) return;
+    if (busy.current || Date.now() - shownAt.current < 400) return;
     busy.current = true;
     try {
       // the day of writing counts, not the day of checking

@@ -1,7 +1,7 @@
 import { getRecording } from '../store/db';
 import { speak } from './speak';
 
-export type Said = 'spoken' | 'failed' | 'no-voice';
+export type Said = 'spoken' | 'failed' | 'no-voice' | 'interrupted';
 
 export const BIJNA = 'Bijna! Luister nog eens';
 export const SCHRIJF = 'Schrijf het woord dat je hoort.';
@@ -32,7 +32,7 @@ function playBlob(blob: Blob): Promise<Said> {
     const timer = setTimeout(() => done('spoken'), MAX_MS);
     interrupt = () => {
       audio.pause();
-      done('failed');
+      done('interrupted');
     };
     audio.onended = () => done('spoken');
     audio.onerror = () => done('failed');
@@ -42,8 +42,9 @@ function playBlob(blob: Blob): Promise<Said> {
 
 async function play(text: string, mine: number): Promise<Said> {
   const recording = await getRecording(text).catch(() => undefined);
-  if (mine !== turn) return 'failed';
-  return recording ? playBlob(recording) : speak(text);
+  if (mine !== turn) return 'interrupted';
+  const result = await (recording ? playBlob(recording) : speak(text));
+  return mine === turn ? result : 'interrupted';
 }
 
 /** one after the other; a newer say or stopSaying ends the list */
@@ -52,10 +53,10 @@ export async function sayAll(texts: string[]): Promise<Said> {
   const mine = turn;
   let result: Said = 'spoken';
   for (const text of texts) {
-    if (mine !== turn) return 'failed';
+    if (mine !== turn) return 'interrupted';
     result = await play(text, mine);
   }
-  return mine === turn ? result : 'failed';
+  return mine === turn ? result : 'interrupted';
 }
 
 export const say = (text: string) => sayAll([text]);

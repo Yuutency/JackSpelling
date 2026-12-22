@@ -55,7 +55,7 @@ test('stopSaying ends the sound and the rest of the list', async () => {
   const result = sayAll(['Bijna!', 'maan']);
   await started();
   stopSaying();
-  expect(await result).toBe('failed');
+  expect(await result).toBe('interrupted');
   expect(players).toHaveLength(1);
   expect(players[0].pause).toHaveBeenCalled();
 });
@@ -74,4 +74,31 @@ test('a recording releases the microphone when stopped', async () => {
   expect(blob.type).toBe('audio/webm');
   expect(blob.size).toBe(3);
   expect(stopTrack).toHaveBeenCalled();
+});
+
+test('speech cut off by a newer word is interrupted, not failed', async () => {
+  let finish!: (r: 'failed') => void;
+  vi.mocked(speak).mockImplementationOnce(() => new Promise((r) => (finish = r)));
+  const first = say('maan');
+  await vi.waitFor(() => expect(speak).toHaveBeenCalled());
+  await say('man');
+  finish('failed');
+  expect(await first).toBe('interrupted');
+});
+
+test('a recording ended by the system can still be stopped', async () => {
+  let recorder!: { onstop?: () => void; state: string };
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } });
+  vi.stubGlobal('MediaRecorder', class {
+    mimeType = 'audio/webm';
+    state = 'recording';
+    onstop?: () => void;
+    constructor() { recorder = this; }
+    start() {}
+    stop() {}
+  });
+  const active = await startRecording();
+  recorder.state = 'inactive';
+  recorder.onstop!();
+  expect((await active.stop()).type).toBe('audio/webm');
 });

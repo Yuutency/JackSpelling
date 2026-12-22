@@ -45,6 +45,7 @@ const button = (name: string) => screen.getByRole('button', { name }) as HTMLBut
 // Preact runs effects a little later
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 50)); });
 const click = async (name: string) => { fireEvent.click(button(name)); await flush(); };
+const moment = () => act(async () => { await new Promise((r) => setTimeout(r, 420)); });
 const draw = async () => {
   const pad = screen.getByLabelText('Schrijfvlak');
   fireEvent.pointerDown(pad, { pointerType: 'pen', pointerId: 1, clientX: 5, clientY: 5 });
@@ -83,6 +84,7 @@ test.each([['Juist', true], ['Nog oefenen', false]])('%s stores one attempt and 
   await flush();
   await draw();
   await click('Kijk na');
+  await moment();
   const choice = button(name);
   fireEvent.click(choice);
   fireEvent.click(choice);
@@ -121,6 +123,31 @@ test('after Klankspringen comes writing, then Zaak gesloten', async () => {
   expect(screen.getByText('Schrijfmissie')).toBeTruthy();
   await draw();
   await click('Kijk na');
+  await moment();
   await click('Juist');
   expect(screen.getByText('Zaak gesloten')).toBeTruthy();
+});
+
+test('a double tap on Kijk na does not judge', async () => {
+  render(<Harness items={[item('maan')]} />);
+  await flush();
+  await draw();
+  await click('Kijk na');
+  await click('Nog oefenen');
+  expect(saved).toEqual([]);
+});
+
+test('an interrupted word is not reported as a missing voice', async () => {
+  vi.mocked(sayAll).mockResolvedValue('interrupted');
+  render(<Harness items={[item('maan')]} />);
+  await flush();
+  expect(screen.queryByRole('button', { name: 'Dit woord overslaan' })).toBeNull();
+});
+
+test('a tap leaves a dot and counts as ink', async () => {
+  render(<Harness items={[item('maan')]} />);
+  await flush();
+  fireEvent.pointerDown(screen.getByLabelText('Schrijfvlak'), { pointerType: 'pen', pointerId: 1 });
+  await flush();
+  expect(button('Kijk na').disabled).toBe(false);
 });

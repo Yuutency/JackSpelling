@@ -59,3 +59,10 @@ test('words without a recording come first, then the sentences', async () => {
   expect(shown.slice(-9)).toContain('Bijna! Luister nog eens');
   expect(shown.some((t) => t!.startsWith('Hallo Sam!'))).toBe(true);
 });
+
+test('vowels with other accents can be tapped', async () => {
+  render(<PapaWords onChanged={() => {}} />);
+  await paste('crème');
+  await click('crème lang');
+  expect(screen.getByRole('button', { name: 'è' })).toBeTruthy();
+});

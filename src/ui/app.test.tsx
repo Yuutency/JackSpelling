@@ -59,3 +59,15 @@ test('the next day the app offers a new mission when it comes back into view', a
   expect(await screen.findByRole('button', { name: 'Start missie' })).toBeTruthy();
   vi.useRealTimers();
 });
+
+test('a rank reached through papa is celebrated once on the home screen', async () => {
+  await saveMeta({ name: 'Sam', introSeen: true });
+  for (let i = 0; i < 35; i++) {
+    await addAttempt({ at: 0, day: '2026-12-01', wordId: `w${i}`, mission: 'klankspringen', correct: true, judge: 'app', kind: 'oefen' });
+  }
+  render(<App />);
+  expect(await screen.findByText('Nieuwe rang: Klankridder!')).toBeTruthy();
+  await click('Verder');
+  expect(await screen.findByText('Woordagent Sam')).toBeTruthy();
+  expect((await loadMeta()).celebrated).toBe('Klankridder');
+});

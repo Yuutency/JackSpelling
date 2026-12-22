@@ -119,9 +119,9 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
               <input type="file" accept=".json,application/json" onChange={(e) => void restore(e.currentTarget)} />
             </label>
           </div>
-          {message && <p>{message}</p>}
         </>
       )}
+      {message && <p>{message}</p>}
       <button class="primary" onClick={onBack}>Terug</button>
       <button class="danger" onClick={() => void wipe()}>Alles wissen</button>
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BIJNA, say, sayAll, stopSaying } from '../audio/say';
 import { LOCK_MS } from '../audio/speak';
-import { dayKey, type Progress } from '../rules/progress';
+import { dayKey, type Progress, type Rank } from '../rules/progress';
 import type { Item } from '../rules/round';
 import type { Attempt, Length } from '../rules/types';
 import { CaseClosed } from './CaseClosed';
@@ -15,9 +15,10 @@ interface Props {
   onDone: () => void;
   /** more missions follow: called instead of showing the end screen */
   onFinish?: () => void;
+  onRank?: (rank: Rank) => void;
 }
 
-export function Klankspringen({ items, progress, record, onExtra, onDone, onFinish }: Props) {
+export function Klankspringen({ items, progress, record, onExtra, onDone, onFinish, onRank }: Props) {
   const [queue, setQueue] = useState(items);
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
@@ -79,7 +80,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone, onFini
     if (!item && !celebrate) onFinish?.();
   }, [item, celebrate]);
 
-  if (celebrate) return <Celebration rank={progress.rank!} onNext={() => setSeenRank(progress.rank)} />;
+  if (celebrate) return <Celebration rank={progress.rank!} onNext={() => { onRank?.(progress.rank!); setSeenRank(progress.rank); }} />;
 
   if (!item) {
     if (onFinish) return null;

@@ -5,6 +5,8 @@ export interface Meta {
   name: string;
   introSeen: boolean;
   lastExport?: string;
+  /** last rank he saw the celebration for */
+  celebrated?: string;
 }
 
 export interface Recording {

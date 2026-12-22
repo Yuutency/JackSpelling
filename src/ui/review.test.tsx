@@ -29,6 +29,10 @@ test.each([['Goed', true], ['Niet goed', false]])('%s: oldest first, one papa at
   render(<PapaReview onChanged={onChanged} />);
   await screen.findByText('maan');
   const choice = screen.getByRole('button', { name });
+  // a tap right after a drawing appears is not a judgement
+  fireEvent.click(choice);
+  await new Promise((done) => setTimeout(done, 420));
+  expect(await loadLog()).toEqual([]);
   fireEvent.click(choice);
   fireEvent.click(choice);
   await screen.findByText('man');

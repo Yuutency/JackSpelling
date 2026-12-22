@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { say, SCHRIJF, sayAll, stopSaying, type Said } from '../audio/say';
-import { dayKey, type Progress } from '../rules/progress';
+import { dayKey, type Progress, type Rank } from '../rules/progress';
 import type { Item } from '../rules/round';
 import type { Attempt } from '../rules/types';
 import { addDrawing } from '../store/db';
@@ -13,9 +13,10 @@ interface Props {
   record: (a: Attempt) => Promise<void>;
   onFinish: () => void;
   onStop: () => void;
+  onRank?: (rank: Rank) => void;
 }
 
-export function Schrijven({ items, progress, record, onFinish, onStop }: Props) {
+export function Schrijven({ items, progress, record, onFinish, onStop, onRank }: Props) {
   const [index, setIndex] = useState(0);
   const [ink, setInk] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -25,6 +26,7 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
   const [seenRank, setSeenRank] = useState(progress.rank);
   const canvas = useRef<HTMLCanvasElement>(null);
   const saving = useRef(false);
+  const checkedAt = useRef(0);
   const item = items[index];
   const celebrate = progress.rank && progress.rank !== seenRank;
 
@@ -35,7 +37,7 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
     saving.current = false;
     setVoice('spoken');
     const heard = index === 0 ? sayAll([SCHRIJF, item.word.text]) : say(item.word.text);
-    void heard.then((r) => live && setVoice(r));
+    void heard.then((r) => live && report(r));
     return () => {
       live = false;
     };
@@ -44,6 +46,9 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
   useEffect(() => {
     if (!item && !celebrate) onFinish();
   }, [item, celebrate]);
+
+  // a word cut off by a replay says nothing about the voice
+  const report = (r: Said) => r !== 'interrupted' && setVoice(r);
 
   function next() {
     stopSaying();
@@ -54,7 +59,8 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
   }
 
   async function judge(correct: boolean) {
-    if (saving.current) return;
+    // the choice sits where "Kijk na" was: a double tap must not answer
+    if (saving.current || Date.now() - checkedAt.current < 400) return;
     saving.current = true;
     try {
       const png = await new Promise<Blob | null>((resolve) => canvas.current!.toBlob(resolve, 'image/png'));
@@ -71,7 +77,7 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
     next();
   }
 
-  if (celebrate) return <Celebration rank={progress.rank!} onNext={() => setSeenRank(progress.rank)} />;
+  if (celebrate) return <Celebration rank={progress.rank!} onNext={() => { onRank?.(progress.rank!); setSeenRank(progress.rank); }} />;
   if (!item) return null;
 
   return (
@@ -95,9 +101,9 @@ export function Schrijven({ items, progress, record, onFinish, onStop }: Props) 
         </div>
       ) : (
         <div class="row">
-          <button onClick={() => void say(item.word.text).then(setVoice)}>Nog eens horen</button>
+          <button onClick={() => void say(item.word.text).then(report)}>Nog eens horen</button>
           <button onClick={() => { setInk(false); setPad((p) => p + 1); }}>Wis</button>
-          <button class="primary" disabled={!ink} onClick={() => setChecking(true)}>Kijk na</button>
+          <button class="primary" disabled={!ink} onClick={() => { checkedAt.current = Date.now(); setChecking(true); }}>Kijk na</button>
         </div>
       )}
       <button class="stop" onClick={onStop}>Stoppen</button>

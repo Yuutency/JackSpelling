@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { WORDS } from '../data/words';
-import { dayKey, replay, waitingForPapa } from '../rules/progress';
+import { dayKey, replay, waitingForPapa, type Rank } from '../rules/progress';
 import { allWords, extraRound, planRound, planWriting, type Item } from '../rules/round';
 import type { Attempt, CustomWord } from '../rules/types';
 import { addAttempt, DB_BLOCKED, loadLog, loadMeta, loadWords, saveMeta, type Meta } from '../store/db';
+import { Celebration } from './Celebration';
 import { FirstStart } from './FirstStart';
 import { HoldButton } from './HoldButton';
 import { Home } from './Home';
@@ -57,6 +58,11 @@ export function App() {
     setView({ name: 'home' });
   }
 
+  async function celebrated(rank: Rank) {
+    await saveMeta({ ...(await loadMeta()), celebrated: rank });
+    setData((d) => d && { ...d, meta: { ...d.meta, celebrated: rank } });
+  }
+
   const home = () => setView({ name: 'home' });
   const play = (items: Item[], extra = false) => setView({ name: 'play', items, extra, round: Date.now() });
   const today = () => dayKey(new Date());
@@ -77,8 +83,14 @@ export function App() {
         record={record}
         onExtra={() => play(extraRound(words, log, today()), true)}
         onDone={home}
+        onRank={(rank) => void celebrated(rank)}
       />
     );
+  }
+  // papa's approval can reach a new rank while no mission is running
+  if (progress.rank && progress.rank !== meta.celebrated) {
+    const rank = progress.rank;
+    return <Celebration rank={rank} onNext={() => void celebrated(rank)} />;
   }
   return (
     <Home

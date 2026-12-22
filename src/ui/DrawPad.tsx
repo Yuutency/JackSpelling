@@ -37,9 +37,16 @@ export function DrawPad({ canvas, disabled, onInk }: Props) {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#1f2933';
+      // a tap must leave a dot: i, j and trema
+      const [x, y] = at(e);
+      ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.moveTo(...at(e));
+      ctx.arc(x, y, ctx.lineWidth / 2, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
     }
+    onInk();
   }
 
   function move(e: PointerEvent) {
