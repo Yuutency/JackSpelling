@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'preact/hooks';
+import { WORDS } from '../data/words';
+import { dayKey, replay } from '../rules/progress';
+import { extraRound, planRound, type Item } from '../rules/round';
+import type { Attempt } from '../rules/types';
+import { addAttempt, loadLog, loadMeta, saveMeta, type Meta } from '../store/db';
+import { FirstStart } from './FirstStart';
+import { Home } from './Home';
+import { Klankspringen } from './Klankspringen';
+import { Team } from './Team';
+
+type View = { name: 'home' } | { name: 'team' } | { name: 'intro' } | { name: 'play'; items: Item[]; round: number };
+
+export function App() {
+  const [data, setData] = useState<{ meta: Meta; log: Attempt[] } | null>(null);
+  const [view, setView] = useState<View>({ name: 'home' });
+  const [failed, setFailed] = useState(false);
+
+  async function reload() {
+    setData({ meta: await loadMeta(), log: await loadLog() });
+  }
+
+  useEffect(() => {
+    void navigator.storage?.persist?.();
+    reload().catch(() => setFailed(true));
+  }, []);
+
+  if (failed) return <p class="screen big">De opslag lukt niet. Sluit de app en probeer opnieuw.</p>;
+  if (!data) return null;
+  const { meta, log } = data;
+
+  async function record(a: Attempt) {
+    await addAttempt(a);
+    setData((d) => d && { ...d, log: [...d.log, a] });
+  }
+
+  async function finishIntro(name: string) {
+    const next = { ...meta, name, introSeen: true };
+    await saveMeta(next);
+    setData({ meta: next, log });
+    setView({ name: 'home' });
+  }
+
+  const home = () => setView({ name: 'home' });
+  const play = (items: Item[]) => setView({ name: 'play', items, round: Date.now() });
+  const today = () => dayKey(new Date());
+
+  if (!meta.introSeen) return <FirstStart onDone={finishIntro} />;
+  if (view.name === 'intro') return <FirstStart name={meta.name} onDone={home} />;
+
+  const progress = replay(log);
+  if (view.name === 'team') return <Team progress={progress} onBack={home} />;
+  if (view.name === 'play') {
+    return (
+      <Klankspringen
+        key={view.round}
+        items={view.items}
+        progress={progress}
+        record={record}
+        onExtra={() => play(extraRound(WORDS, log, today()))}
+        onDone={home}
+      />
+    );
+  }
+  return (
+    <Home
+      name={meta.name}
+      progress={progress}
+      canPlay={planRound(WORDS, log, today()).length > 0}
+      onStart={() => play(planRound(WORDS, log, today()))}
+      onExtra={() => play(extraRound(WORDS, log, today()))}
+      onTeam={() => setView({ name: 'team' })}
+      onIntro={() => setView({ name: 'intro' })}
+    />
+  );
+}
