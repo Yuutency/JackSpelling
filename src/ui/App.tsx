@@ -3,7 +3,7 @@ import { WORDS } from '../data/words';
 import { dayKey, replay } from '../rules/progress';
 import { extraRound, planRound, type Item } from '../rules/round';
 import type { Attempt } from '../rules/types';
-import { addAttempt, loadLog, loadMeta, saveMeta, type Meta } from '../store/db';
+import { addAttempt, DB_BLOCKED, loadLog, loadMeta, saveMeta, type Meta } from '../store/db';
 import { FirstStart } from './FirstStart';
 import { HoldButton } from './HoldButton';
 import { Home } from './Home';
@@ -30,7 +30,12 @@ export function App() {
     reload().catch(() => setFailed(true));
     const onShow = () => document.visibilityState === 'visible' && setSeen(Date.now());
     document.addEventListener('visibilitychange', onShow);
-    return () => document.removeEventListener('visibilitychange', onShow);
+    const onBlocked = () => setFailed(true);
+    window.addEventListener(DB_BLOCKED, onBlocked);
+    return () => {
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener(DB_BLOCKED, onBlocked);
+    };
   }, []);
 
   if (failed) return <p class="screen big">De opslag lukt niet. Sluit de app en probeer opnieuw.</p>;

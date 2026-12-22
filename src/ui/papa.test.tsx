@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Papa } from './Papa';
 import { HoldButton } from './HoldButton';
 import { needsBackup } from '../store/backup';
-import { loadLog, loadMeta, replaceAll, type Meta } from '../store/db';
+import { loadLog, loadMeta, replaceAll, emptyData, type Meta } from '../store/db';
 import { hasDutchVoice, speechFailed } from '../audio/speak';
 import type { Attempt } from '../rules/types';
 
@@ -19,7 +19,7 @@ const log = [a('maan'), a('maan', false, 'oefen'), a('man'), a('man', false, 'ex
 let downloads: string[];
 
 beforeEach(async () => {
-  await replaceAll(meta, log);
+  await replaceAll({ ...emptyData(), meta, attempts: log });
   downloads = [];
   URL.createObjectURL = vi.fn(() => 'blob:x');
   URL.revokeObjectURL = vi.fn();

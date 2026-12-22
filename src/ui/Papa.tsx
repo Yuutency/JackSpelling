@@ -3,7 +3,7 @@ import { forgetSpeechFailure, hasDutchVoice, speechFailed } from '../audio/speak
 import { dayKey } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
-import { replaceAll, saveMeta, type Meta } from '../store/db';
+import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
 
 interface Props {
   meta: Meta;
@@ -52,7 +52,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
       const data = parseBackup(await file.text());
       if (!confirm('De huidige voortgang wordt vervangen. Er wordt eerst een back-up gemaakt. Doorgaan?')) return;
       await download();
-      await replaceAll(data.meta, data.attempts);
+      await replaceAll(data);
       setMessage('Back-up teruggezet.');
       await onChanged();
     } catch (e) {
@@ -63,10 +63,10 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
   }
 
   async function wipe() {
-    if (!confirm('Alles wordt gewist: de naam, de monsters en de punten. Er wordt eerst een back-up gemaakt. Doorgaan?')) return;
+    if (!confirm('Alles wordt gewist: de naam, de monsters, de punten, de woorden, de opnames en de tekeningen. Er wordt eerst een back-up gemaakt. Doorgaan?')) return;
     try {
       await download();
-      await replaceAll({ name: '', introSeen: false }, []);
+      await replaceAll(emptyData());
       forgetSpeechFailure();
       await onChanged();
     } catch {

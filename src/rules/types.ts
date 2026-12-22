@@ -20,4 +20,23 @@ export interface Attempt {
   correct: boolean;
   judge: 'app' | 'self' | 'papa';
   kind: Kind;
+  /** drawing this attempt belongs to */
+  ref?: string;
+}
+
+export interface CustomWord {
+  id: string;
+  text: string;
+  answer?: Length;
+  vowel?: [number, number];
+  addedAt: number;
+}
+
+export interface Drawing {
+  id: string;
+  wordId: string;
+  day: string;
+  at: number;
+  png: Blob;
+  reviewed: boolean;
 }

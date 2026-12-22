@@ -3,14 +3,14 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
-import { addAttempt, loadMeta, replaceAll, saveMeta } from '../store/db';
+import { addAttempt, loadMeta, replaceAll, emptyData, saveMeta } from '../store/db';
 import { dayKey } from '../rules/progress';
 
 vi.mock('../audio/speak', () => ({ speak: vi.fn(async () => 'spoken'), LOCK_MS: 2000 }));
 const persist = vi.fn(async () => true);
 beforeEach(async () => {
   Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true });
-  await replaceAll({ name: '', introSeen: false }, []);
+  await replaceAll(emptyData());
 });
 afterEach(cleanup);
 
