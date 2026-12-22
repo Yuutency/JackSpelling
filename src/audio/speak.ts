@@ -26,6 +26,11 @@ function loadVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+export async function hasDutchVoice(): Promise<boolean> {
+  const synth = globalThis.speechSynthesis;
+  return !!synth && !!pickVoice(await loadVoices(synth));
+}
+
 export async function speak(text: string): Promise<'spoken' | 'no-voice'> {
   const synth = globalThis.speechSynthesis;
   if (!synth) return 'no-voice';

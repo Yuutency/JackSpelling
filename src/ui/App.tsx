@@ -5,11 +5,14 @@ import { extraRound, planRound, type Item } from '../rules/round';
 import type { Attempt } from '../rules/types';
 import { addAttempt, loadLog, loadMeta, saveMeta, type Meta } from '../store/db';
 import { FirstStart } from './FirstStart';
+import { HoldButton } from './HoldButton';
 import { Home } from './Home';
 import { Klankspringen } from './Klankspringen';
+import { Papa } from './Papa';
 import { Team } from './Team';
+import { needsBackup } from '../store/backup';
 
-type View = { name: 'home' } | { name: 'team' } | { name: 'intro' } | { name: 'play'; items: Item[]; round: number };
+type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'play'; items: Item[]; round: number };
 
 export function App() {
   const [data, setData] = useState<{ meta: Meta; log: Attempt[] } | null>(null);
@@ -50,6 +53,7 @@ export function App() {
 
   const progress = replay(log);
   if (view.name === 'team') return <Team progress={progress} onBack={home} />;
+  if (view.name === 'papa') return <Papa meta={meta} log={log} onChanged={reload} onBack={home} />;
   if (view.name === 'play') {
     return (
       <Klankspringen
@@ -71,6 +75,9 @@ export function App() {
       onExtra={() => play(extraRound(WORDS, log, today()))}
       onTeam={() => setView({ name: 'team' })}
       onIntro={() => setView({ name: 'intro' })}
-    />
+    >
+      {needsBackup(meta, log) && <p>Vraag papa om een back-up te maken.</p>}
+      <HoldButton onHold={() => setView({ name: 'papa' })}>Papa (lang indrukken)</HoldButton>
+    </Home>
   );
 }

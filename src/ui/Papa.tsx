@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'preact/hooks';
+import { hasDutchVoice } from '../audio/speak';
+import { dayKey } from '../rules/progress';
+import type { Attempt } from '../rules/types';
+import { BackupError, exportBackup, parseBackup } from '../store/backup';
+import { replaceAll, saveMeta, type Meta } from '../store/db';
+
+interface Props {
+  meta: Meta;
+  log: Attempt[];
+  onChanged: () => void | Promise<void>;
+  onBack: () => void;
+}
+
+async function download() {
+  const url = URL.createObjectURL(new Blob([await exportBackup()], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `woordagent-${dayKey(new Date())}.json`;
+  link.click();
+  // revoking at once can cancel the download
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function Papa({ meta, log, onChanged, onBack }: Props) {
+  const [voice, setVoice] = useState(true);
+  const [message, setMessage] = useState('');
+  useEffect(() => void hasDutchVoice().then(setVoice), []);
+
+  const counted = log.filter((t) => t.kind !== 'extra');
+  const right = counted.filter((t) => t.correct).length;
+  const words = new Map<string, { right: number; total: number }>();
+  for (const t of counted) {
+    const w = words.get(t.wordId) ?? { right: 0, total: 0 };
+    w.total += 1;
+    if (t.correct) w.right += 1;
+    words.set(t.wordId, w);
+  }
+  const rows = [...words].sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total);
+
+  async function makeBackup() {
+    await saveMeta({ ...meta, lastExport: dayKey(new Date()) });
+    await download();
+    setMessage('Back-up opgeslagen in Downloads.');
+    await onChanged();
+  }
+
+  async function restore(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const data = parseBackup(await file.text());
+      if (!confirm('De huidige voortgang wordt vervangen. Er wordt eerst een back-up gemaakt. Doorgaan?')) return;
+      await download();
+      await replaceAll(data.meta, data.attempts);
+      setMessage('Back-up teruggezet.');
+      await onChanged();
+    } catch (e) {
+      setMessage(e instanceof BackupError ? e.message : 'Terugzetten is niet gelukt.');
+    } finally {
+      input.value = '';
+    }
+  }
+
+  return (
+    <div class="screen">
+      <h1>Papahoek</h1>
+      {!voice && <p class="big">Geen Nederlandse stem gevonden. Installeer "Nederlands (België)" bij tekst-naar-spraak.</p>}
+      <div class="row">
+        <button onClick={() => void makeBackup()}>Back-up maken</button>
+        <label>
+          Back-up terugzetten
+          <input type="file" accept=".json,application/json" onChange={(e) => void restore(e.currentTarget)} />
+        </label>
+      </div>
+      {message && <p>{message}</p>}
+      <p>{`${right} van ${counted.length} juist (${counted.length ? Math.round((100 * right) / counted.length) : 0}%)`}</p>
+      {rows.length > 0 && (
+        <table>
+          <tbody>
+            {rows.map(([id, w]) => (
+              <tr key={id} aria-label={`${id} ${w.right} van ${w.total}`}>
+                <td>{id}</td>
+                <td>{w.right} van {w.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button class="primary" onClick={onBack}>Terug</button>
+    </div>
+  );
+}

@@ -3,6 +3,13 @@ import type { Attempt } from '../rules/types';
 
 export class BackupError extends Error {}
 
+export const BACKUP_AFTER_DAYS = 5;
+
+export function needsBackup(meta: Meta, log: Attempt[]): boolean {
+  const since = meta.lastExport ?? '';
+  return new Set(log.filter((t) => t.day > since).map((t) => t.day)).size >= BACKUP_AFTER_DAYS;
+}
+
 export async function exportBackup(): Promise<string> {
   return JSON.stringify({
     app: 'woordagent',
