@@ -9,7 +9,7 @@ import { loadLog, loadMeta, replaceAll, type Meta } from '../store/db';
 import { hasDutchVoice, speechFailed } from '../audio/speak';
 import type { Attempt } from '../rules/types';
 
-vi.mock('../audio/speak', () => ({ speechFailed: vi.fn(() => false), hasDutchVoice: vi.fn(async () => true), speak: vi.fn(), LOCK_MS: 2000 }));
+vi.mock('../audio/speak', () => ({ forgetSpeechFailure: () => localStorage.removeItem('woordagent-stem-mislukt'), speechFailed: vi.fn(() => false), hasDutchVoice: vi.fn(async () => true), speak: vi.fn(), LOCK_MS: 2000 }));
 
 const a = (wordId: string, correct = true, kind: Attempt['kind'] = 'monster', day = '2026-12-22'): Attempt => ({
   at: 0, day, wordId, mission: 'klankspringen', correct, judge: 'app', kind,
@@ -99,6 +99,32 @@ test('a bad file shows why and changes nothing', async () => {
   choose('kapot');
   expect(await screen.findByText('Dit bestand kan niet gelezen worden.')).toBeTruthy();
   expect(await loadLog()).toHaveLength(4);
+});
+
+const wipe = () => fireEvent.click(screen.getByRole('button', { name: 'Alles wissen' }));
+
+test('wipe asks to confirm, makes a backup first, then erases progress and name', async () => {
+  const confirm = vi.fn(() => true);
+  vi.stubGlobal('confirm', confirm);
+  const removeItem = vi.fn();
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem });
+  const onChanged = vi.fn();
+  show(onChanged);
+  wipe();
+  await waitFor(() => expect(onChanged).toHaveBeenCalled());
+  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('gewist'));
+  expect(downloads).toHaveLength(1);
+  expect(await loadLog()).toEqual([]);
+  expect(await loadMeta()).toEqual({ name: '', introSeen: false });
+  expect(removeItem).toHaveBeenCalledWith('woordagent-stem-mislukt');
+});
+
+test('wipe that is not confirmed changes nothing', async () => {
+  vi.stubGlobal('confirm', vi.fn(() => false));
+  show();
+  wipe();
+  expect(await loadLog()).toHaveLength(4);
+  expect(downloads).toHaveLength(0);
 });
 
 test('warns when there is no Dutch voice', async () => {

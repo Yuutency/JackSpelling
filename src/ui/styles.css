@@ -28,3 +28,4 @@ td, th { padding: 6px 14px; border-bottom: 1px solid #ddd; text-align: left; }
 .file { display: inline-flex; align-items: center; min-height: 64px; box-sizing: border-box; padding: 0.5rem 1.5rem; font-size: 1.4rem; border-radius: 16px; border: 3px solid #1c7ed6; background: #fff; color: #1c7ed6; position: relative; }
 .file input { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 1rem; }
 .stop { font-size: 1rem; border-color: #ccc; color: #666; margin-top: 24px; }
+button.danger { border-color: #c92a2a; color: #c92a2a; margin-top: 48px; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { hasDutchVoice, speechFailed } from '../audio/speak';
+import { forgetSpeechFailure, hasDutchVoice, speechFailed } from '../audio/speak';
 import { dayKey } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
@@ -62,6 +62,18 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
     }
   }
 
+  async function wipe() {
+    if (!confirm('Alles wordt gewist: de naam, de monsters en de punten. Er wordt eerst een back-up gemaakt. Doorgaan?')) return;
+    try {
+      await download();
+      await replaceAll({ name: '', introSeen: false }, []);
+      forgetSpeechFailure();
+      await onChanged();
+    } catch {
+      setMessage('Wissen is niet gelukt.');
+    }
+  }
+
   return (
     <div class="screen">
       <h1>Papahoek</h1>
@@ -89,6 +101,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
         </table>
       )}
       <button class="primary" onClick={onBack}>Terug</button>
+      <button class="danger" onClick={() => void wipe()}>Alles wissen</button>
     </div>
   );
 }

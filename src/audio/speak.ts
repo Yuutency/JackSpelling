@@ -33,6 +33,8 @@ export async function hasDutchVoice(): Promise<boolean> {
 
 const FAILED_KEY = 'woordagent-stem-mislukt';
 
+export const forgetSpeechFailure = () => globalThis.localStorage?.removeItem(FAILED_KEY);
+
 export const speechFailed = () => !!globalThis.localStorage?.getItem(FAILED_KEY);
 
 export async function speak(text: string): Promise<'spoken' | 'failed' | 'no-voice'> {
