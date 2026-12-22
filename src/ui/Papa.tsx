@@ -68,7 +68,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
       {!voice && <p class="big">Geen Nederlandse stem gevonden. Installeer "Nederlands (België)" bij tekst-naar-spraak.</p>}
       <div class="row">
         <button onClick={() => void makeBackup()}>Back-up maken</button>
-        <label>
+        <label class="file">
           Back-up terugzetten
           <input type="file" accept=".json,application/json" onChange={(e) => void restore(e.currentTarget)} />
         </label>

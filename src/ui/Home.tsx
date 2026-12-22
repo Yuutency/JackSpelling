@@ -18,11 +18,11 @@ export function Home({ name, progress, canPlay, onStart, onExtra, onTeam, onIntr
     <div class="screen">
       <h1>Woordagent {name}</h1>
       <div class="row stats">
-        <span>{points} punten</span>
-        <span>{monsters.size} monsters</span>
+        <span>{points} {points === 1 ? 'punt' : 'punten'}</span>
+        <span>{monsters.size} {monsters.size === 1 ? 'monster' : 'monsters'}</span>
         {rank && <span>{rank}</span>}
       </div>
-      {nextRank && <p>Nog {nextRank.at - points} punten tot {nextRank.name}</p>}
+      {nextRank && <p>Nog {nextRank.at - points} {nextRank.at - points === 1 ? 'punt' : 'punten'} tot {nextRank.name}</p>}
       {canPlay ? (
         <button class="primary huge" onClick={onStart}>Start missie</button>
       ) : (

@@ -38,5 +38,5 @@ test('saved attempts show on the home screen', async () => {
   await saveMeta({ name: 'Sam', introSeen: true });
   await addAttempt({ at: 0, day: dayKey(new Date()), wordId: 'maan', mission: 'klankspringen', correct: true, judge: 'app', kind: 'monster' });
   render(<App />);
-  expect(await screen.findByText('1 monsters')).toBeTruthy();
+  expect(await screen.findByText('1 monster')).toBeTruthy();
 });

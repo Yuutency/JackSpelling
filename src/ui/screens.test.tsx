@@ -73,3 +73,9 @@ test('same word gives the same monster', () => {
   expect(html('maan')).toBe(html('maan'));
   expect(html('maan')).not.toBe(html('man'));
 });
+
+test('one point and one monster are written in the singular', () => {
+  render(<Home name="Sam" progress={replay([a('maan')])} canPlay onStart={() => {}} onExtra={() => {}} onTeam={() => {}} onIntro={() => {}} />);
+  expect(screen.getByText('1 punt')).toBeTruthy();
+  expect(screen.getByText('1 monster')).toBeTruthy();
+});
