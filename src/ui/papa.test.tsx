@@ -139,9 +139,10 @@ test('warns when there is no Dutch voice', async () => {
 });
 
 test('warns when the voice failed', () => {
-  vi.mocked(speechFailed).mockReturnValueOnce(true);
+  vi.mocked(speechFailed).mockReturnValue(true);
   show();
   expect(screen.getByText(/De stem werkte niet/)).toBeTruthy();
+  vi.mocked(speechFailed).mockReturnValue(false);
 });
 
 describe('needsBackup', () => {
