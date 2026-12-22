@@ -5,11 +5,12 @@ import { FirstStart } from './FirstStart';
 import { Home } from './Home';
 import { Team } from './Team';
 import { Monster } from './Monster';
-import { speak } from '../audio/speak';
+import { say } from '../audio/say';
 import { replay } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 
-vi.mock('../audio/speak', () => ({ speak: vi.fn(async () => 'spoken'), LOCK_MS: 2000 }));
+vi.mock('../audio/speak', () => ({ LOCK_MS: 2000 }));
+vi.mock('../audio/say', () => ({ say: vi.fn(async () => 'spoken'), sayAll: vi.fn(async () => 'spoken'), stopSaying: vi.fn(), BIJNA: 'Bijna! Luister nog eens', SCHRIJF: 'Schrijf het woord dat je hoort.' }));
 afterEach(cleanup);
 
 const a = (wordId: string): Attempt => ({
@@ -24,7 +25,7 @@ describe('first start', () => {
     type('Sam');
     click('Verder');
     expect(screen.getByText('Hallo Sam!')).toBeTruthy();
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Hallo Sam!'));
+    expect(say).toHaveBeenLastCalledWith(expect.stringContaining('Hallo Sam!'));
   });
 
   test('empty or blank name cannot continue', () => {

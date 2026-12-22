@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { speak } from '../audio/speak';
+import { say, stopSaying } from '../audio/say';
 import { introBlocks } from './intro';
 
 interface Props {
@@ -15,8 +15,9 @@ export function FirstStart({ name: known, onDone }: Props) {
   const blocks = introBlocks(name);
   const text = blocks[index].join(' ');
 
+  useEffect(() => () => stopSaying(), []);
   useEffect(() => {
-    if (name) void speak(text);
+    if (name) void say(text);
   }, [text, name]);
 
   if (!name) {
@@ -34,7 +35,7 @@ export function FirstStart({ name: known, onDone }: Props) {
     <div class="screen">
       <div class="big">{blocks[index].map((line) => <p key={line}>{line}</p>)}</div>
       <div class="row">
-        <button onClick={() => void speak(text)}>Nog eens horen</button>
+        <button onClick={() => void say(text)}>Nog eens horen</button>
         <button class="primary" onClick={() => (last ? onDone(name) : setIndex(index + 1))}>
           {last ? (known ? 'Klaar' : 'Start mijn eerste training') : 'Verder'}
         </button>

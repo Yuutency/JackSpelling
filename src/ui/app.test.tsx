@@ -6,7 +6,8 @@ import { App } from './App';
 import { addAttempt, loadMeta, replaceAll, emptyData, saveMeta } from '../store/db';
 import { dayKey } from '../rules/progress';
 
-vi.mock('../audio/speak', () => ({ speak: vi.fn(async () => 'spoken'), LOCK_MS: 2000 }));
+vi.mock('../audio/speak', () => ({ LOCK_MS: 2000 }));
+vi.mock('../audio/say', () => ({ say: vi.fn(async () => 'spoken'), sayAll: vi.fn(async () => 'spoken'), stopSaying: vi.fn(), BIJNA: 'Bijna! Luister nog eens', SCHRIJF: 'Schrijf het woord dat je hoort.' }));
 const persist = vi.fn(async () => true);
 beforeEach(async () => {
   Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { LOCK_MS, speak } from '../audio/speak';
+import { BIJNA, say, sayAll, stopSaying } from '../audio/say';
+import { LOCK_MS } from '../audio/speak';
 import { dayKey, type Progress } from '../rules/progress';
 import type { Item } from '../rules/round';
 import type { Attempt, Length } from '../rules/types';
@@ -22,6 +23,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
   const [start] = useState(progress);
   const answered = useRef(false);
   const item = queue[index];
+  useEffect(() => () => stopSaying(), []);
 
   useEffect(() => {
     if (!item) return;
@@ -31,7 +33,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
     const wait = () => (timer = setTimeout(unlock, LOCK_MS));
     answered.current = false;
     setOpen(false);
-    if (item.spoken) void speak(item.word.text).then((r) => (r === 'spoken' ? unlock() : live && wait()));
+    if (item.spoken) void say(item.word.text).then((r) => (r === 'spoken' ? unlock() : live && wait()));
     else wait();
     return () => {
       live = false;
@@ -54,7 +56,8 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
     }
     setResult(correct ? 'juist' : 'bijna');
     if (!correct && item.kind !== 'extra') setQueue((q) => [...q, { ...item, kind: 'extra', spoken: true }]);
-    if (!correct || !item.spoken) void speak(item.word.text);
+    if (!correct) void sayAll([BIJNA, item.word.text]);
+    else if (!item.spoken) void say(item.word.text);
   }
 
   useEffect(() => {
@@ -90,7 +93,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
       <p class="word">
         {text.slice(0, vowel[0])}<mark>{text.slice(...vowel)}</mark>{text.slice(vowel[1])}
       </p>
-      {item.spoken && <button disabled={!open} onClick={() => void speak(text)}>Nog eens horen</button>}
+      {item.spoken && <button disabled={!open} onClick={() => void say(text)}>Nog eens horen</button>}
       {result === null ? (
         <div class="row">
           <button class="choice" disabled={!open} onClick={() => void answer('lang')}>lang</button>
@@ -103,7 +106,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
       ) : (
         <>
           <p class="big">{result === 'juist' ? 'Juist!' : 'Bijna! Luister nog eens'}</p>
-          <button class="primary" onClick={() => { setResult(null); setIndex(index + 1); }}>Verder</button>
+          <button class="primary" onClick={() => { stopSaying(); setResult(null); setIndex(index + 1); }}>Verder</button>
         </>
       )}
       <button class="stop" onClick={onDone}>Stoppen</button>

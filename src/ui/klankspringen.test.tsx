@@ -3,13 +3,14 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { useState } from 'preact/hooks';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Klankspringen } from './Klankspringen';
-import { speak } from '../audio/speak';
+import { say, sayAll, stopSaying } from '../audio/say';
 import { WORDS } from '../data/words';
 import { replay } from '../rules/progress';
 import type { Item } from '../rules/round';
 import type { Attempt } from '../rules/types';
 
-vi.mock('../audio/speak', () => ({ speak: vi.fn(), LOCK_MS: 2000 }));
+vi.mock('../audio/speak', () => ({ LOCK_MS: 2000 }));
+vi.mock('../audio/say', () => ({ say: vi.fn(async () => 'spoken'), sayAll: vi.fn(async () => 'spoken'), stopSaying: vi.fn(), BIJNA: 'Bijna! Luister nog eens', SCHRIJF: 'Schrijf het woord dat je hoort.' }));
 
 const item = (id: string, spoken = true, kind: Item['kind'] = 'monster'): Item => ({
   word: WORDS.find((w) => w.id === id)!, spoken, kind,
@@ -20,8 +21,8 @@ let finishSpeech: () => void;
 beforeEach(() => {
   saved = [];
   vi.useFakeTimers();
-  vi.mocked(speak).mockReset();
-  vi.mocked(speak).mockImplementation(() => new Promise((r) => (finishSpeech = () => r('spoken'))));
+  vi.mocked(say).mockReset();
+  vi.mocked(say).mockImplementation(() => new Promise((r) => (finishSpeech = () => r('spoken'))));
 });
 afterEach(() => {
   cleanup();
@@ -63,14 +64,14 @@ test('a word to read is locked for 2 seconds and read after the answer', async (
   render(<Harness items={[item('maan', false)]} />);
   await act(async () => { await vi.advanceTimersByTimeAsync(1999); });
   expect(button('lang').disabled).toBe(true);
-  expect(speak).not.toHaveBeenCalled();
+  expect(say).not.toHaveBeenCalled();
   await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   await answer('lang');
-  expect(speak).toHaveBeenCalledWith('maan');
+  expect(say).toHaveBeenCalledWith('maan');
 });
 
 test('without a Dutch voice the buttons still open after 2 seconds', async () => {
-  vi.mocked(speak).mockResolvedValue('no-voice');
+  vi.mocked(say).mockResolvedValue('no-voice');
   render(<Harness items={[item('maan')]} />);
   await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
   expect(button('lang').disabled).toBe(false);
@@ -150,7 +151,7 @@ test('can stop before and after answering', async () => {
 });
 
 test('failed speech keeps the 2 second lock', async () => {
-  vi.mocked(speak).mockResolvedValue('failed');
+  vi.mocked(say).mockResolvedValue('failed');
   render(<Harness items={[item('maan')]} />);
   await act(async () => { await vi.advanceTimersByTimeAsync(1999); });
   expect(button('lang').disabled).toBe(true);
@@ -163,4 +164,23 @@ test('cannot replay while the word is still being read', async () => {
   expect(button('Nog eens horen').disabled).toBe(true);
   await hear();
   expect(button('Nog eens horen').disabled).toBe(false);
+});
+
+test('a wrong answer says Bijna and then the word', async () => {
+  render(<Harness items={[item('maan')]} />);
+  await hear();
+  await answer('kort');
+  expect(sayAll).toHaveBeenCalledWith(['Bijna! Luister nog eens', 'maan']);
+});
+
+test('Verder and leaving the screen stop the sound', async () => {
+  const view = render(<Harness items={[item('maan'), item('man')]} />);
+  await hear();
+  await answer('lang');
+  vi.mocked(stopSaying).mockClear();
+  fireEvent.click(button('Verder'));
+  expect(stopSaying).toHaveBeenCalled();
+  vi.mocked(stopSaying).mockClear();
+  await act(async () => { view.unmount(); });
+  expect(stopSaying).toHaveBeenCalled();
 });

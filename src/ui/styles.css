@@ -29,3 +29,6 @@ td, th { padding: 6px 14px; border-bottom: 1px solid #ddd; text-align: left; }
 .file input { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 1rem; }
 .stop { font-size: 1rem; border-color: #ccc; color: #666; margin-top: 24px; }
 button.danger { border-color: #c92a2a; color: #c92a2a; margin-top: 48px; }
+.recorder { display: inline-flex; gap: 8px; align-items: center; }
+.recorder button { font-size: 1.1rem; min-height: 48px; }
+button.danger-inline { background: #c92a2a; border-color: #c92a2a; color: #fff; }
