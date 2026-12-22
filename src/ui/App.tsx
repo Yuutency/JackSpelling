@@ -18,6 +18,8 @@ export function App() {
   const [data, setData] = useState<{ meta: Meta; log: Attempt[] } | null>(null);
   const [view, setView] = useState<View>({ name: 'home' });
   const [failed, setFailed] = useState(false);
+  // the tablet can resume this page days later: recompute what "today" offers
+  const [, setSeen] = useState(0);
 
   async function reload() {
     setData({ meta: await loadMeta(), log: await loadLog() });
@@ -26,6 +28,9 @@ export function App() {
   useEffect(() => {
     void navigator.storage?.persist?.();
     reload().catch(() => setFailed(true));
+    const onShow = () => document.visibilityState === 'visible' && setSeen(Date.now());
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
 
   if (failed) return <p class="screen big">De opslag lukt niet. Sluit de app en probeer opnieuw.</p>;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { hasDutchVoice } from '../audio/speak';
+import { hasDutchVoice, speechFailed } from '../audio/speak';
 import { dayKey } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
@@ -66,6 +66,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
     <div class="screen">
       <h1>Papahoek</h1>
       {!voice && <p class="big">Geen Nederlandse stem gevonden. Installeer "Nederlands (België)" bij tekst-naar-spraak.</p>}
+      {speechFailed() && <p class="big">De stem werkte niet. Controleer de tekst-naar-spraak, ook zonder internet.</p>}
       <div class="row">
         <button onClick={() => void makeBackup()}>Back-up maken</button>
         <label class="file">

@@ -88,7 +88,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
       <p class="word">
         {text.slice(0, vowel[0])}<mark>{text.slice(...vowel)}</mark>{text.slice(vowel[1])}
       </p>
-      {item.spoken && <button onClick={() => void speak(text)}>Nog eens horen</button>}
+      {item.spoken && <button disabled={!open} onClick={() => void speak(text)}>Nog eens horen</button>}
       {result === null ? (
         <div class="row">
           <button class="choice" disabled={!open} onClick={() => void answer('lang')}>lang</button>
@@ -97,7 +97,6 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
       ) : result === 'fout-bewaren' ? (
         <>
           <p class="big">Bewaren lukt niet. Vraag hulp aan papa.</p>
-          <button onClick={onDone}>Terug</button>
         </>
       ) : (
         <>
@@ -105,6 +104,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
           <button class="primary" onClick={() => { setResult(null); setIndex(index + 1); }}>Verder</button>
         </>
       )}
+      <button class="stop" onClick={onDone}>Stoppen</button>
     </div>
   );
 }

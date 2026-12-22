@@ -31,7 +31,11 @@ export async function hasDutchVoice(): Promise<boolean> {
   return !!synth && !!pickVoice(await loadVoices(synth));
 }
 
-export async function speak(text: string): Promise<'spoken' | 'no-voice'> {
+const FAILED_KEY = 'woordagent-stem-mislukt';
+
+export const speechFailed = () => !!globalThis.localStorage?.getItem(FAILED_KEY);
+
+export async function speak(text: string): Promise<'spoken' | 'failed' | 'no-voice'> {
   const synth = globalThis.speechSynthesis;
   if (!synth) return 'no-voice';
   const voice = pickVoice(await loadVoices(synth));
@@ -43,13 +47,20 @@ export async function speak(text: string): Promise<'spoken' | 'no-voice'> {
   utterance.lang = voice.lang.replace('_', '-');
   utterance.rate = 0.8;
   return new Promise((resolve) => {
-    const done = () => {
+    const done = (result: 'spoken' | 'failed') => {
       clearTimeout(timer);
-      resolve('spoken');
+      resolve(result);
     };
-    const timer = setTimeout(done, MAX_MS);
-    utterance.onend = done;
-    utterance.onerror = done;
+    const timer = setTimeout(() => done('spoken'), MAX_MS);
+    utterance.onend = () => {
+      globalThis.localStorage?.removeItem(FAILED_KEY);
+      done('spoken');
+    };
+    utterance.onerror = (e) => {
+      // cut off by the next word: not a broken voice
+      if (e.error !== 'interrupted' && e.error !== 'canceled') globalThis.localStorage?.setItem(FAILED_KEY, '1');
+      done('failed');
+    };
     synth.speak(utterance);
   });
 }

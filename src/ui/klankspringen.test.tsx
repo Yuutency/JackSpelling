@@ -138,3 +138,29 @@ test('says so when saving fails', async () => {
   await answer('lang');
   expect(screen.getByText('Bewaren lukt niet. Vraag hulp aan papa.')).toBeTruthy();
 });
+
+test('can stop before and after answering', async () => {
+  const onDone = vi.fn();
+  render(<Harness items={[item('maan'), item('man')]} onDone={onDone} />);
+  fireEvent.click(button('Stoppen'));
+  await hear();
+  await answer('lang');
+  fireEvent.click(button('Stoppen'));
+  expect(onDone).toHaveBeenCalledTimes(2);
+});
+
+test('failed speech keeps the 2 second lock', async () => {
+  vi.mocked(speak).mockResolvedValue('failed');
+  render(<Harness items={[item('maan')]} />);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1999); });
+  expect(button('lang').disabled).toBe(true);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(button('lang').disabled).toBe(false);
+});
+
+test('cannot replay while the word is still being read', async () => {
+  render(<Harness items={[item('maan')]} />);
+  expect(button('Nog eens horen').disabled).toBe(true);
+  await hear();
+  expect(button('Nog eens horen').disabled).toBe(false);
+});

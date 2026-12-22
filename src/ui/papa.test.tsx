@@ -6,10 +6,10 @@ import { Papa } from './Papa';
 import { HoldButton } from './HoldButton';
 import { needsBackup } from '../store/backup';
 import { loadLog, loadMeta, replaceAll, type Meta } from '../store/db';
-import { hasDutchVoice } from '../audio/speak';
+import { hasDutchVoice, speechFailed } from '../audio/speak';
 import type { Attempt } from '../rules/types';
 
-vi.mock('../audio/speak', () => ({ hasDutchVoice: vi.fn(async () => true), speak: vi.fn(), LOCK_MS: 2000 }));
+vi.mock('../audio/speak', () => ({ speechFailed: vi.fn(() => false), hasDutchVoice: vi.fn(async () => true), speak: vi.fn(), LOCK_MS: 2000 }));
 
 const a = (wordId: string, correct = true, kind: Attempt['kind'] = 'monster', day = '2026-12-22'): Attempt => ({
   at: 0, day, wordId, mission: 'klankspringen', correct, judge: 'app', kind,
@@ -105,6 +105,12 @@ test('warns when there is no Dutch voice', async () => {
   vi.mocked(hasDutchVoice).mockResolvedValueOnce(false);
   show();
   expect(await screen.findByText(/Geen Nederlandse stem/)).toBeTruthy();
+});
+
+test('warns when the voice failed', () => {
+  vi.mocked(speechFailed).mockReturnValueOnce(true);
+  show();
+  expect(screen.getByText(/De stem werkte niet/)).toBeTruthy();
 });
 
 describe('needsBackup', () => {

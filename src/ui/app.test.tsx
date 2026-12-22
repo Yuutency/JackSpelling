@@ -40,3 +40,18 @@ test('saved attempts show on the home screen', async () => {
   render(<App />);
   expect(await screen.findByText('1 monster')).toBeTruthy();
 });
+
+test('the next day the app offers a new mission when it comes back into view', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 22, 18));
+  await saveMeta({ name: 'Sam', introSeen: true });
+  for (let i = 0; i < 10; i++) {
+    await addAttempt({ at: 0, day: '2026-12-22', wordId: `w${i}`, mission: 'klankspringen', correct: true, judge: 'app', kind: 'oefen' });
+  }
+  render(<App />);
+  expect(await screen.findByText('Zaak gesloten voor vandaag!')).toBeTruthy();
+  vi.setSystemTime(new Date(2026, 11, 23, 18));
+  fireEvent(document, new Event('visibilitychange'));
+  expect(await screen.findByRole('button', { name: 'Start missie' })).toBeTruthy();
+  vi.useRealTimers();
+});
