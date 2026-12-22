@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { WORDS } from '../data/words';
-import { dayKey, replay } from '../rules/progress';
+import { dayKey, replay, waitingForPapa } from '../rules/progress';
 import { allWords, extraRound, planRound, planWriting, type Item } from '../rules/round';
 import type { Attempt, CustomWord } from '../rules/types';
 import { addAttempt, DB_BLOCKED, loadLog, loadMeta, loadWords, saveMeta, type Meta } from '../store/db';
@@ -84,6 +84,7 @@ export function App() {
     <Home
       name={meta.name}
       progress={progress}
+      waiting={waitingForPapa(log)}
       canPlay={planRound(words, log, today()).length > 0 || planWriting(words, log, today()).length > 0}
       onStart={() => play(planRound(words, log, today()))}
       onExtra={() => play(extraRound(words, log, today()), true)}

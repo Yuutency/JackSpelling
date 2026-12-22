@@ -35,6 +35,7 @@ export function FirstStart({ name: known, onDone }: Props) {
     <div class="screen">
       <div class="big">{blocks[index].map((line) => <p key={line}>{line}</p>)}</div>
       <div class="row">
+        {known && !last && <button onClick={() => onDone(name)}>Sluiten</button>}
         <button onClick={() => void say(text)}>Nog eens horen</button>
         <button class="primary" onClick={() => (last ? onDone(name) : setIndex(index + 1))}>
           {last ? (known ? 'Klaar' : 'Start mijn eerste training') : 'Verder'}

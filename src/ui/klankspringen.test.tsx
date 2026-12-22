@@ -45,7 +45,12 @@ function Harness({ items, start = [], onDone = () => {} }: { items: Item[]; star
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const flush = () => act(async () => { await vi.advanceTimersByTimeAsync(0); });
 const hear = async () => { await act(async () => finishSpeech()); await flush(); };
-const answer = async (name: 'lang' | 'kort') => { fireEvent.click(button(name)); await flush(); };
+const answer = async (name: 'lang' | 'kort') => {
+  fireEvent.click(button(name));
+  await flush();
+  // Verder only listens after a moment
+  await act(async () => { await vi.advanceTimersByTimeAsync(400); });
+};
 
 test('marks the target vowel', () => {
   const { container } = render(<Harness items={[item('potloden')]} />);
@@ -183,4 +188,14 @@ test('Verder and leaving the screen stop the sound', async () => {
   vi.mocked(stopSaying).mockClear();
   await act(async () => { view.unmount(); });
   expect(stopSaying).toHaveBeenCalled();
+});
+
+test('an immediate second tap does not skip the feedback', async () => {
+  render(<Harness items={[item('maan'), item('man')]} />);
+  await hear();
+  fireEvent.click(button('lang'));
+  await flush();
+  fireEvent.click(button('Verder'));
+  await flush();
+  expect(screen.getByText('Juist!')).toBeTruthy();
 });

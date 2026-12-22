@@ -5,6 +5,8 @@ interface Props {
   name: string;
   progress: Progress;
   canPlay: boolean;
+  /** writings papa still has to check */
+  waiting?: number;
   onStart: () => void;
   onExtra: () => void;
   onTeam: () => void;
@@ -12,7 +14,7 @@ interface Props {
   children?: ComponentChildren;
 }
 
-export function Home({ name, progress, canPlay, onStart, onExtra, onTeam, onIntro, children }: Props) {
+export function Home({ name, progress, canPlay, waiting = 0, onStart, onExtra, onTeam, onIntro, children }: Props) {
   const { points, rank, nextRank, monsters } = progress;
   return (
     <div class="screen">
@@ -35,6 +37,7 @@ export function Home({ name, progress, canPlay, onStart, onExtra, onTeam, onIntr
         <button onClick={onTeam}>Mijn elftal</button>
         <button onClick={onIntro}>Uitleg</button>
       </div>
+      {waiting > 0 && <p>{`Papa: ${waiting === 1 ? '1 woord' : `${waiting} woorden`} om na te kijken`}</p>}
       {children}
     </div>
   );

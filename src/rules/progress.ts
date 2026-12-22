@@ -44,6 +44,12 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((utc(b) - utc(a)) / 86_400_000);
 }
 
+/** writings papa has not judged yet */
+export function waitingForPapa(log: Attempt[]): number {
+  const judged = new Set(log.filter((t) => t.judge === 'papa').map((t) => t.ref));
+  return log.filter((t) => t.judge === 'self' && t.ref && !judged.has(t.ref)).length;
+}
+
 export function replay(log: Attempt[]): Progress {
   const monsters = new Map<string, Monster>();
   let points = 0;

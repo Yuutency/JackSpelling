@@ -25,6 +25,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone, onFini
   const [seenRank, setSeenRank] = useState(progress.rank);
   const [start] = useState(progress);
   const answered = useRef(false);
+  const answeredAt = useRef(0);
   const item = queue[index];
   useEffect(() => () => stopSaying(), []);
 
@@ -57,6 +58,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone, onFini
       setResult('fout-bewaren');
       return;
     }
+    answeredAt.current = Date.now();
     setResult(correct ? 'juist' : 'bijna');
     if (!correct && item.kind !== 'extra') setQueue((q) => [...q, { ...item, kind: 'extra', spoken: true }]);
     if (!correct) void sayAll([BIJNA, item.word.text]);
@@ -107,7 +109,13 @@ export function Klankspringen({ items, progress, record, onExtra, onDone, onFini
       ) : (
         <>
           <p class="big">{result === 'juist' ? 'Juist!' : 'Bijna! Luister nog eens'}</p>
-          <button class="primary" onClick={() => { stopSaying(); setResult(null); setIndex(index + 1); }}>Verder</button>
+          <button class="primary" onClick={() => {
+            // a quick second tap must not skip the feedback
+            if (Date.now() - answeredAt.current < 400) return;
+            stopSaying();
+            setResult(null);
+            setIndex(index + 1);
+          }}>Verder</button>
         </>
       )}
       <button class="stop" onClick={onDone}>Stoppen</button>

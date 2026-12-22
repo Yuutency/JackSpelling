@@ -4,10 +4,11 @@ import { dayKey } from '../rules/progress';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
 import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
+import { PapaReview } from './PapaReview';
 import { PapaRecordings } from './PapaRecordings';
 import { PapaWords } from './PapaWords';
 
-const TABS = ['Resultaten', 'Woorden', 'Opnames', 'Back-up'] as const;
+const TABS = ['Resultaten', 'Woorden', 'Opnames', 'Nakijken', 'Back-up'] as const;
 
 interface Props {
   meta: Meta;
@@ -108,6 +109,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
       )}
       {tab === 'Woorden' && <PapaWords onChanged={() => void onChanged()} />}
       {tab === 'Opnames' && <PapaRecordings name={meta.name} />}
+      {tab === 'Nakijken' && <PapaReview onChanged={() => void onChanged()} />}
       {tab === 'Back-up' && (
         <>
           <div class="row">
