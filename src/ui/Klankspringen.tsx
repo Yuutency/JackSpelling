@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { LOCK_MS, speak } from '../audio/speak';
+import { dayKey, type Progress } from '../rules/progress';
+import type { Item } from '../rules/round';
+import type { Attempt, Length } from '../rules/types';
+import { CaseClosed } from './CaseClosed';
+
+interface Props {
+  items: Item[];
+  progress: Progress;
+  record: (a: Attempt) => Promise<void>;
+  onExtra: () => void;
+  onDone: () => void;
+}
+
+export function Klankspringen({ items, progress, record, onExtra, onDone }: Props) {
+  const [queue, setQueue] = useState(items);
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<'juist' | 'bijna' | 'fout-bewaren' | null>(null);
+  const [seenRank, setSeenRank] = useState(progress.rank);
+  const [start] = useState(progress);
+  const answered = useRef(false);
+  const item = queue[index];
+
+  useEffect(() => {
+    if (!item) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unlock = () => live && setOpen(true);
+    const wait = () => (timer = setTimeout(unlock, LOCK_MS));
+    answered.current = false;
+    setOpen(false);
+    if (item.spoken) void speak(item.word.text).then((r) => (r === 'spoken' ? unlock() : live && wait()));
+    else wait();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [index]);
+
+  async function answer(choice: Length) {
+    if (!open || answered.current) return;
+    answered.current = true;
+    const correct = choice === item.word.answer;
+    try {
+      await record({
+        at: Date.now(), day: dayKey(new Date()), wordId: item.word.id,
+        mission: 'klankspringen', correct, judge: 'app', kind: item.kind,
+      });
+    } catch {
+      setResult('fout-bewaren');
+      return;
+    }
+    setResult(correct ? 'juist' : 'bijna');
+    if (!correct && item.kind !== 'extra') setQueue((q) => [...q, { ...item, kind: 'extra', spoken: true }]);
+    if (!correct || !item.spoken) void speak(item.word.text);
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') void answer('lang');
+      if (e.key === 'ArrowRight') void answer('kort');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (progress.rank && progress.rank !== seenRank) {
+    return (
+      <div class="screen celebrate">
+        <h1>Nieuwe rang: {progress.rank}!</h1>
+        <p class="big">Kies het gezinsspel of de film.</p>
+        <button class="primary" onClick={() => setSeenRank(progress.rank)}>Verder</button>
+      </div>
+    );
+  }
+
+  if (!item) {
+    const changed = [...progress.monsters.values()].filter((m) => start.monsters.get(m.wordId)?.step !== m.step);
+    return <CaseClosed changed={changed} onExtra={onExtra} onDone={onDone} />;
+  }
+
+  const { text, vowel } = item.word;
+  return (
+    <div class="screen">
+      <p>Woord {index + 1} van {queue.length}</p>
+      <p class="word">
+        {text.slice(0, vowel[0])}<mark>{text.slice(...vowel)}</mark>{text.slice(vowel[1])}
+      </p>
+      {item.spoken && <button onClick={() => void speak(text)}>Nog eens horen</button>}
+      {result === null ? (
+        <div class="row">
+          <button class="choice" disabled={!open} onClick={() => void answer('lang')}>lang</button>
+          <button class="choice" disabled={!open} onClick={() => void answer('kort')}>kort</button>
+        </div>
+      ) : result === 'fout-bewaren' ? (
+        <>
+          <p class="big">Bewaren lukt niet. Vraag hulp aan papa.</p>
+          <button onClick={onDone}>Terug</button>
+        </>
+      ) : (
+        <>
+          <p class="big">{result === 'juist' ? 'Juist!' : 'Bijna! Luister nog eens'}</p>
+          <button class="primary" onClick={() => { setResult(null); setIndex(index + 1); }}>Verder</button>
+        </>
+      )}
+    </div>
+  );
+}
