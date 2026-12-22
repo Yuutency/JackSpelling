@@ -45,6 +45,19 @@ export function replay(log: Attempt[]): Progress {
   for (const t of log) {
     if (t.kind === 'extra') continue;
 
+    if (t.judge === 'papa') {
+      // a review of earlier writing: its day is the day of writing, and it never takes anything back
+      const reviewed = monsters.get(t.wordId);
+      if (!reviewed) continue;
+      if (!t.correct) reviewed.lastWrong = true;
+      else if (reviewed.step === 3 && daysBetween(reviewed.stepDay, t.day) >= GAP_DAYS[3]) {
+        reviewed.step = 4;
+        reviewed.stepDay = t.day;
+        points += 5;
+      }
+      continue;
+    }
+
     if (t.correct) {
       points += 1;
       streak += 1;
@@ -63,7 +76,8 @@ export function replay(log: Attempt[]): Progress {
     // the tablet date was ahead and got corrected: start counting again from today
     if (daysBetween(m.stepDay, t.day) < 0) m.stepDay = t.day;
     if (t.kind !== 'monster') continue;
-    if (t.correct && m.step < 4 && daysBetween(m.stepDay, t.day) >= GAP_DAYS[m.step as 1 | 2 | 3]) {
+    // his own judgement stops at Op de bank
+    if (t.correct && m.step < (t.judge === 'self' ? 3 : 4) && daysBetween(m.stepDay, t.day) >= GAP_DAYS[m.step as 1 | 2 | 3]) {
       m.step = (m.step + 1) as Step;
       m.stepDay = t.day;
       points += 5;

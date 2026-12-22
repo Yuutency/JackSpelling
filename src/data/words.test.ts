@@ -16,14 +16,14 @@ describe('word list', () => {
 
   test('marked part is a vowel', () => {
     for (const w of WORDS) {
-      const marked = w.text.slice(...w.vowel);
+      const marked = w.text.slice(...w.vowel!);
       expect(marked, w.text).toMatch(/^([aeiou])\1?$/);
     }
   });
 
   test('answer matches spelling', () => {
     for (const w of WORDS) {
-      const [start, end] = w.vowel;
+      const [start, end] = w.vowel!;
       const next = w.text[end];
       const after = w.text[end + 1];
       const openSyllable = !!next && !VOWELS.includes(next) && !!after && VOWELS.includes(after);

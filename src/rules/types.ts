@@ -3,10 +3,13 @@ export type Length = 'lang' | 'kort';
 export interface Word {
   id: string;
   text: string;
-  answer: Length;
+  /** words without lang/kort are only used in the writing mission */
+  answer?: Length;
   /** target vowel as [start, end) in text */
-  vowel: [number, number];
-  rule: 'klankLengte';
+  vowel?: [number, number];
+  rule: 'klankLengte' | 'schrijven';
+  /** pasted by papa */
+  custom?: boolean;
 }
 
 export type Kind = 'monster' | 'oefen' | 'extra';

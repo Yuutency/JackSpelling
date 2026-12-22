@@ -81,7 +81,9 @@ export function Klankspringen({ items, progress, record, onExtra, onDone }: Prop
     return <CaseClosed changed={changed} onExtra={onExtra} onDone={onDone} />;
   }
 
-  const { text, vowel } = item.word;
+  const { text } = item.word;
+  // planRound only hands out words with lang/kort, so they have a vowel
+  const vowel = item.word.vowel!;
   return (
     <div class="screen">
       <p>Woord {index + 1} van {queue.length}</p>
