@@ -42,7 +42,11 @@ export function planRound(words: Word[], log: Attempt[], today: string, random =
   const fresh = unscouted.slice(0, Math.max(0, NEW_PER_DAY - scoutedToday));
   const due = open
     .filter((w) => monsters.has(w.id) && isDue(monsters.get(w.id)!, today))
-    .sort((x, y) => monsters.get(x.id)!.stepDay.localeCompare(monsters.get(y.id)!.stepDay));
+    .sort((x, y) => {
+      const a = monsters.get(x.id)!;
+      const b = monsters.get(y.id)!;
+      return Number(b.lastWrong) - Number(a.lastWrong) || a.stepDay.localeCompare(b.stepDay);
+    });
   const rest = shuffle(open.filter((w) => monsters.has(w.id) && !due.includes(w)), random);
 
   const item = (word: Word, kind: Kind): Item => ({ word, kind, spoken: spoken(monsters.get(word.id)) });

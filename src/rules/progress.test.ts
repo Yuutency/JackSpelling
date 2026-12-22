@@ -74,3 +74,17 @@ describe('points', () => {
 test('daysBetween ignores daylight saving', () => {
   expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2);
 });
+
+describe('review findings', () => {
+  test('a wrong oefen answer on a monster is remembered, without a step', () => {
+    const m = replay([a(1), a(2, false, 'maan', 'oefen')]).monsters.get('maan')!;
+    expect(m).toMatchObject({ step: 1, lastWrong: true });
+    expect(replay([a(1), a(2, false, 'maan', 'oefen'), a(3, true, 'maan', 'oefen')]).monsters.get('maan'))
+      .toMatchObject({ step: 1, lastWrong: false });
+  });
+
+  test('after a corrected forward date the monster can grow again', () => {
+    const p = replay([a(60), a(2), a(3)]);
+    expect(p.monsters.get('maan')).toMatchObject({ step: 2, stepDay: day(3) });
+  });
+});

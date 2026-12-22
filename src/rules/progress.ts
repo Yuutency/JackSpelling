@@ -53,14 +53,16 @@ export function replay(log: Attempt[]): Progress {
       streak = 0;
     }
 
-    if (t.kind !== 'monster') continue;
-
     const m = monsters.get(t.wordId);
     if (!m) {
+      if (t.kind !== 'monster') continue;
       monsters.set(t.wordId, { wordId: t.wordId, step: 1, stepDay: t.day, lastWrong: !t.correct });
       continue;
     }
     m.lastWrong = !t.correct;
+    // the tablet date was ahead and got corrected: start counting again from today
+    if (daysBetween(m.stepDay, t.day) < 0) m.stepDay = t.day;
+    if (t.kind !== 'monster') continue;
     if (t.correct && m.step < 4 && daysBetween(m.stepDay, t.day) >= GAP_DAYS[m.step as 1 | 2 | 3]) {
       m.step = (m.step + 1) as Step;
       m.stepDay = t.day;

@@ -65,3 +65,11 @@ test('extraRound repeats today with kind extra', () => {
   expect(r.every((i) => i.kind === 'extra')).toBe(true);
   expect(r.every((i) => log.some((t) => t.wordId === i.word.id))).toBe(true);
 });
+
+test('a freshly missed word goes before older due monsters', () => {
+  const log = [
+    ...WORDS.slice(0, 20).map((w) => a(1, w.id)),
+    a(2, WORDS[30].id), a(3, WORDS[30].id), a(3, WORDS[30].id, false),
+  ];
+  expect(monsters(planRound(WORDS, log, d(10)))).toContain(WORDS[30].id);
+});
