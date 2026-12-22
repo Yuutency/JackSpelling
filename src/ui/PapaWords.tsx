@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { parseWords } from '../data/parseWords';
 import { WORDS } from '../data/words';
 import type { CustomWord, Length } from '../rules/types';
@@ -23,10 +23,17 @@ export function PapaWords({ onChanged }: { onChanged: () => void }) {
     onChanged();
   }
 
-  async function add() {
+  // one paste after the other: a second tap must not re-add what the first is still saving
+  const adding = useRef(Promise.resolve());
+  const add = () => {
+    const pasted = text;
+    adding.current = adding.current.then(() => save(pasted)).catch(() => {});
+  };
+
+  async function save(pasted: string) {
     const known = new Set((await loadWords()).map((w) => w.id));
     let at = Date.now();
-    for (const id of parseWords(text)) if (!known.has(id)) await saveWord({ id, text: id, addedAt: at++ });
+    for (const id of parseWords(pasted)) if (!known.has(id)) await saveWord({ id, text: id, addedAt: at++ });
     setText('');
     await changed();
   }
@@ -48,7 +55,7 @@ export function PapaWords({ onChanged }: { onChanged: () => void }) {
     <div class="panel">
       <label for="paste">Woorden plakken, één per regel</label>
       <textarea id="paste" rows={5} value={text} onInput={(e) => setText(e.currentTarget.value)} />
-      <button class="primary" onClick={() => void add()}>Toevoegen</button>
+      <button class="primary" onClick={add}>Toevoegen</button>
       <ul class="words">
         {words.map((w) => (
           <li key={w.id}>
