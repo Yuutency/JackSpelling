@@ -47,7 +47,9 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
   const rows = [...words].sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total);
 
   const series = seriesStats(log);
-  const hard = [...new Set(log.filter((t) => t.mission === 'reeks' && !t.correct).map((t) => t.wordId))];
+  // only the latest first answer counts: what he has learned since drops off the list
+  const latest = new Map(log.filter((t) => t.mission === 'reeks' && t.kind !== 'extra' && t.judge !== 'papa').map((t) => [t.wordId, t.correct]));
+  const hard = [...latest].filter(([, correct]) => !correct).map(([id]) => id);
 
   async function makeBackup() {
     await saveMeta({ ...meta, lastExport: dayKey(new Date()) });
@@ -118,7 +120,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
           {SERIES.map((s) => (
             <p key={s}>{`${TITLES[s]}: ${series[s].finished} keer uitgespeeld, beste ${series[s].best} van ${RUN_SIZE}`}</p>
           ))}
-          {hard.length > 0 && <p>{`Nog moeilijk geweest: ${hard.join(', ')}`}</p>}
+          {hard.length > 0 && <p>{`Nog moeilijk: ${hard.join(', ')}`}</p>}
         </>
       )}
       {tab === 'Woorden' && <PapaWords onChanged={() => void onChanged()} />}

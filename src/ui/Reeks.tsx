@@ -34,6 +34,7 @@ export function Reeks({ series, run, log, record, onDone }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const saving = useRef(false);
   const shownAt = useRef(0);
+  const openedAt = useRef(Date.now());
   const step = started ? steps[index] : undefined;
   const pair = step && pairOf(step.wordId)!;
 
@@ -117,7 +118,12 @@ export function Reeks({ series, run, log, record, onDone }: Props) {
         <h1>{TITLES[series]}</h1>
         <p class="big">{RULES[series]}</p>
         <button onClick={() => void say(RULES[series])}>Nog eens horen</button>
-        <button class="primary huge" onClick={() => { stopSaying(); setStarted(true); }}>{done ? 'Verder waar je was' : 'Start'}</button>
+        <button class="primary huge" onClick={() => {
+          // a double tap on the menu must not skip the rule
+          if (Date.now() - openedAt.current < GUARD_MS) return;
+          stopSaying();
+          setStarted(true);
+        }}>{done ? 'Verder waar je was' : 'Start'}</button>
         {stop}
       </div>
     );
@@ -148,10 +154,10 @@ export function Reeks({ series, run, log, record, onDone }: Props) {
   return (
     <div class="screen">
       <p>Woord {index + 1} van {steps.length}</p>
-      <p class="word small">1 {pair.singular}</p>
+      {!checking && <p class="word small">1 {pair.singular}</p>}
       {step.mode === 'kies' ? (
         <>
-          <p class="big">En twee?</p>
+          {result === null && <p class="big">En twee?</p>}
           <div class="build">
             <span>{pair.head}</span>
             {series === 'verdubbelen' ? <span>{pair.vowel}</span> : letters(vowels, vowel, setVowel)}

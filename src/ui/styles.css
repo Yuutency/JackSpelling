@@ -43,6 +43,6 @@ button.danger-inline { background: #c92a2a; border-color: #c92a2a; color: #fff; 
 button.wide { width: min(560px, 100%); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 button.wide small { font-size: 1.1rem; }
 .word.small { font-size: 3.5rem; }
-.build { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 3.5rem; }
-.letters { display: inline-flex; gap: 8px; padding: 0 4px; }
+.build { display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+.letters { display: inline-flex; gap: 8px; padding: 0 8px; }
 .letters button { font-size: 2.6rem; min-width: 96px; min-height: 88px; }

@@ -15,6 +15,7 @@ import { addDrawing, emptyData, loadDrawings, loadLog, loadMeta, replaceAll, sav
 import { exportBackup, parseBackup } from '../store/backup';
 import { PapaReview } from './PapaReview';
 import { PapaRecordings } from './PapaRecordings';
+import { Papa } from './Papa';
 
 vi.mock('../audio/say', () => ({
   say: vi.fn(async () => 'spoken'), sayAll: vi.fn(async () => 'spoken'), stopSaying: vi.fn(),
@@ -61,6 +62,7 @@ test('the rule is shown and read before the series starts', async () => {
   await flush();
   expect(screen.getByText(/lange klank met één letter/)).toBeTruthy();
   expect(say).toHaveBeenCalledWith(expect.stringContaining('lange klank met één letter'));
+  await moment();
   await click('Start');
   expect(screen.getByText('Woord 1 van 30')).toBeTruthy();
 });
@@ -68,6 +70,7 @@ test('the rule is shown and read before the series starts', async () => {
 test('he sees the singular, hears the plural, chooses the vowel', async () => {
   const { container } = render(<Harness />);
   await flush();
+  await moment();
   await click('Start');
   expect(screen.getByText('1 maan')).toBeTruthy();
   expect(say).toHaveBeenCalledWith('manen');
@@ -82,6 +85,7 @@ test('he sees the singular, hears the plural, chooses the vowel', async () => {
 test('a wrong choice explains the rule and the word comes back', async () => {
   render(<Harness />);
   await flush();
+  await moment();
   await click('Start');
   await click('aa');
   await click('Klaar');
@@ -96,6 +100,7 @@ test('a wrong choice explains the rule and the word comes back', async () => {
 test('going on later starts where he was', async () => {
   render(<Harness start={answered(3)} />);
   await flush();
+  await moment();
   await click('Verder waar je was');
   expect(screen.getByText('Woord 4 van 30')).toBeTruthy();
 });
@@ -104,6 +109,7 @@ test('mixed asks for both letters', async () => {
   const run = { ...RUN, words: ['mannen', ...RUN.words.slice(1)] };
   render(<Reeks series="gemengd" run={run} log={[]} onDone={() => {}} record={async (a) => void saved.push(a)} />);
   await flush();
+  await moment();
   await click('Start');
   await click('a');
   expect(button('Klaar').disabled).toBe(true);
@@ -115,6 +121,7 @@ test('mixed asks for both letters', async () => {
 test('the last words are written, then the points come', async () => {
   render(<Harness start={answered(29)} />);
   await flush();
+  await moment();
   await click('Verder waar je was');
   expect(screen.getByText('1 boog')).toBeTruthy();
   fireEvent.pointerDown(screen.getByLabelText('Schrijfvlak'), { pointerType: 'pen', pointerId: 1 });
@@ -145,6 +152,7 @@ test('from home: the run is remembered and resumed', async () => {
   await flush();
   const run = (await loadMeta()).runs!.verenkelen!;
   expect(run.words).toHaveLength(30);
+  await moment();
   await click('Start');
   await click(pairOf(run.words[0])!.vowel);
   await click('Klaar');
@@ -155,6 +163,7 @@ test('from home: the run is remembered and resumed', async () => {
   await click(/Verenkelen/);
   await flush();
   expect((await loadMeta()).runs!.verenkelen).toEqual(run);
+  await moment();
   await click('Verder waar je was');
   expect(screen.getByText(/Woord 2 van/)).toBeTruthy();
 });
@@ -189,3 +198,18 @@ test('papa can record the plurals and the rules', async () => {
 });
 
 test('choosing covers 25 words', () => expect(CHOOSE_SIZE).toBe(25));
+
+test('a double tap on the menu does not skip the rule', async () => {
+  render(<Harness />);
+  await flush();
+  await click('Start');
+  expect(screen.queryByText('Woord 1 van 30')).toBeNull();
+});
+
+test('papa sees only words that were wrong the last time', async () => {
+  const one = (run: number, correct: boolean, wordId: string): Attempt => ({ ...answered(1)[0], run, correct, wordId });
+  const log = [one(1, false, 'manen'), one(1, false, 'ramen'), one(2, true, 'manen')];
+  render(<Papa meta={{ name: 'Sam', introSeen: true }} log={log} onChanged={() => {}} onBack={() => {}} />);
+  await flush();
+  expect(screen.getByText('Nog moeilijk: ramen')).toBeTruthy();
+});
