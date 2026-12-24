@@ -170,3 +170,10 @@ test('a failed wipe is visible on every tab', async () => {
   wipe();
   expect(await screen.findByText('Wissen is niet gelukt.')).toBeTruthy();
 });
+
+test('the papahoek can look for a new version', async () => {
+  render(<Papa meta={{ name: 'Sam', introSeen: true }} log={[]} onChanged={() => {}} onBack={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Nieuwe versie laden' }));
+  // jsdom has no service worker, so this is the reload path
+  expect(await screen.findByText('De nieuwe versie wordt geladen…')).toBeTruthy();
+});

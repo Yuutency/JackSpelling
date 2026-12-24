@@ -134,7 +134,7 @@ Punten: 1 per woord dat van de eerste keer juist was.
 
 ## Papahoek
 
-Bovenaan staan de tabbladen, onderaan **Terug** en de rode knop **Alles wissen** (vraagt eerst bevestiging en maakt een back-up).
+Bovenaan staan de tabbladen, onderaan **Nieuwe versie laden** (haalt de laatste versie op en herlaadt de app; voortgang blijft bewaard), **Terug** en de rode knop **Alles wissen** (vraagt eerst bevestiging en maakt een back-up).
 
 Bovenaan verschijnt een melding als er geen Nederlandse stem is of als de stem niet werkte.
 
@@ -186,7 +186,7 @@ Toont elk geschreven woord naast het juiste woord, met **Goed** en **Niet goed**
 3. Zorg voor een Nederlandse stem: zoek in de instellingen op **tekst-naar-spraak**, kies **Spraakservices van Google** en download **Nederlands (België)**.
 4. Sta de microfoon toe als je woorden wil inspreken.
 
-Een nieuwe versie komt binnen nadat je de app volledig sluit en weer opent met internet aan.
+Een nieuwe versie komt binnen via **Nieuwe versie laden** in de papahoek, of nadat je de app volledig sluit en weer opent met internet aan.
 
 ## Voor wie de code aanpast
 

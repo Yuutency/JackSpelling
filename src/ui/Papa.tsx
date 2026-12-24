@@ -9,6 +9,7 @@ import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
 import { PapaReview } from './PapaReview';
 import { PapaRecordings } from './PapaRecordings';
 import { PapaWords } from './PapaWords';
+import { loadNewVersion } from './update';
 
 const TABS = ['Resultaten', 'Woorden', 'Opnames', 'Nakijken', 'Back-up'] as const;
 
@@ -50,6 +51,16 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
   // only the latest first answer counts: what he has learned since drops off the list
   const latest = new Map(log.filter((t) => t.mission === 'reeks' && t.kind !== 'extra' && t.judge !== 'papa').map((t) => [t.wordId, t.correct]));
   const hard = [...latest].filter(([, correct]) => !correct).map(([id]) => id);
+
+  const UPDATE = {
+    nieuw: 'De nieuwe versie wordt geladen…',
+    actueel: 'Je hebt al de nieuwste versie.',
+    mislukt: 'Laden is niet gelukt. Is er internet?',
+  };
+  async function update() {
+    setMessage('Zoeken…');
+    setMessage(UPDATE[await loadNewVersion()]);
+  }
 
   async function makeBackup() {
     await saveMeta({ ...meta, lastExport: dayKey(new Date()) });
@@ -138,6 +149,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
         </>
       )}
       {message && <p>{message}</p>}
+      <button onClick={() => void update()}>Nieuwe versie laden</button>
       <button class="primary" onClick={onBack}>Terug</button>
       <button class="danger" onClick={() => void wipe()}>Alles wissen</button>
     </div>
