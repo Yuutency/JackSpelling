@@ -1,5 +1,7 @@
 export type Length = 'lang' | 'kort';
 
+import type { SeriesName } from '../data/pairs';
+
 export interface Word {
   id: string;
   text: string;
@@ -14,17 +16,22 @@ export interface Word {
 
 export type Kind = 'monster' | 'oefen' | 'extra';
 
+export type { SeriesName as Series } from '../data/pairs';
+
 export interface Attempt {
   at: number;
   /** local YYYY-MM-DD */
   day: string;
   wordId: string;
-  mission: 'klankspringen' | 'schrijven' | 'leesrecord';
+  mission: 'klankspringen' | 'schrijven' | 'leesrecord' | 'reeks';
   correct: boolean;
   judge: 'app' | 'self' | 'papa';
   kind: Kind;
   /** drawing this attempt belongs to */
   ref?: string;
+  /** for mission 'reeks': which series and which run of it */
+  series?: SeriesName;
+  run?: number;
 }
 
 export interface CustomWord {
@@ -42,4 +49,7 @@ export interface Drawing {
   at: number;
   png: Blob;
   reviewed: boolean;
+  /** written during a series: papa's judgement touches no monster */
+  series?: SeriesName;
+  run?: number;
 }

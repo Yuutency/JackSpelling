@@ -59,7 +59,7 @@ function isAttempt(v: unknown): v is Attempt {
     typeof v.at === 'number' &&
     typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day) &&
     typeof v.wordId === 'string' &&
-    ['klankspringen', 'schrijven', 'leesrecord'].includes(v.mission as string) &&
+    ['klankspringen', 'schrijven', 'leesrecord', 'reeks'].includes(v.mission as string) &&
     typeof v.correct === 'boolean' &&
     ['app', 'self', 'papa'].includes(v.judge as string) &&
     ['monster', 'oefen', 'extra'].includes(v.kind as string)

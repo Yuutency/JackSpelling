@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Attempt, CustomWord, Drawing } from '../rules/types';
+import type { Run } from '../rules/series';
+import type { Attempt, CustomWord, Drawing, Series } from '../rules/types';
 
 export interface Meta {
   name: string;
@@ -7,6 +8,8 @@ export interface Meta {
   lastExport?: string;
   /** last rank he saw the celebration for */
   celebrated?: string;
+  /** the latest run of each series, so he can go on with it */
+  runs?: Partial<Record<Series, Run>>;
 }
 
 export interface Recording {

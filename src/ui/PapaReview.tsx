@@ -30,7 +30,10 @@ export function PapaReview({ onChanged }: { onChanged: () => void }) {
     busy.current = true;
     try {
       // the day of writing counts, not the day of checking
-      await addAttempt({ at: Date.now(), day: d.day, wordId: d.wordId, mission: 'schrijven', correct, judge: 'papa', kind: 'monster', ref: d.id });
+      await addAttempt({
+        at: Date.now(), day: d.day, wordId: d.wordId, correct, judge: 'papa', ref: d.id,
+        ...(d.series ? { mission: 'reeks', kind: 'extra', series: d.series, run: d.run } : { mission: 'schrijven', kind: 'monster' }),
+      });
       await markReviewed(d.id);
       await load();
       onChanged();

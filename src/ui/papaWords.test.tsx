@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { PAIRS } from '../data/pairs';
+import { WORDS } from '../data/words';
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -53,10 +55,12 @@ test('delete asks to confirm', async () => {
 test('words without a recording come first, then the sentences', async () => {
   await saveRecording('maan', new Blob(['x']));
   render(<PapaRecordings name="Sam" />);
-  await screen.findByText('1 van 79 ingesproken');
+  const words = new Set([...WORDS.map((w) => w.text), ...PAIRS.map((pair) => pair.plural)]).size;
+  // 7 intro pages, 2 fixed sentences, 3 series rules
+  await screen.findByText(`1 van ${words + 12} ingesproken`);
   const shown = screen.getAllByRole('listitem').map((li) => li.querySelector('.text')!.textContent);
-  expect(shown.indexOf('maan')).toBe(69);
-  expect(shown.slice(-9)).toContain('Bijna! Luister nog eens');
+  expect(shown.indexOf('maan')).toBe(words - 1);
+  expect(shown.slice(-12)).toContain('Bijna! Luister nog eens');
   expect(shown.some((t) => t!.startsWith('Hallo Sam!'))).toBe(true);
 });
 

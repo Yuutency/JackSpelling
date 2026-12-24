@@ -1,0 +1,87 @@
+import { PAIRS, SERIES, type Rule, type SeriesName } from '../data/pairs';
+import type { Attempt } from './types';
+
+export const CHOOSE_SIZE = 25;
+export const RUN_SIZE = 30;
+/** 8 out of 10 */
+export const MIXED_AT = 24;
+
+/** one play of a series: the words are fixed, so he can stop and go on later */
+export interface Run {
+  id: number;
+  words: string[];
+}
+
+export interface Step {
+  wordId: string;
+  mode: 'kies' | 'schrijf';
+  /** asked again after a wrong choice: no points */
+  repeat: boolean;
+}
+
+function pick(rule: Rule, count: number, random: () => number): string[] {
+  const pool = PAIRS.filter((p) => p.rule === rule).map((p) => p.plural);
+  return Array.from({ length: count }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+}
+
+export function newRun(series: SeriesName, id: number, random = Math.random): Run {
+  if (series !== 'gemengd') return { id, words: pick(series, RUN_SIZE, random) };
+  const half = RUN_SIZE / 2;
+  const mixed = [...pick('verenkelen', half, random), ...pick('verdubbelen', half, random)];
+  const words: string[] = [];
+  // maan/man share no plural, so the two halves can never collide
+  while (mixed.length) words.push(mixed.splice(Math.floor(random() * mixed.length), 1)[0]);
+  return { id, words };
+}
+
+const answersOf = (run: Run, log: Attempt[]) =>
+  log.filter((t) => t.mission === 'reeks' && t.run === run.id && t.judge !== 'papa');
+
+/** every question of this run in order, and how many are answered */
+export function runSteps(run: Run, log: Attempt[]): { steps: Step[]; done: number; right: number } {
+  const answers = answersOf(run, log);
+  const first = answers.filter((t) => t.kind !== 'extra');
+  const wrong = new Set(first.filter((t) => !t.correct).map((t) => t.wordId));
+  const chosen = run.words.slice(0, CHOOSE_SIZE);
+  const steps: Step[] = [
+    ...chosen.map((wordId) => ({ wordId, mode: 'kies' as const, repeat: false })),
+    ...chosen.filter((w) => wrong.has(w)).map((wordId) => ({ wordId, mode: 'kies' as const, repeat: true })),
+    ...run.words.slice(CHOOSE_SIZE).map((wordId) => ({ wordId, mode: 'schrijf' as const, repeat: false })),
+  ];
+  return { steps, done: answers.length, right: first.filter((t) => t.correct).length };
+}
+
+interface Finished {
+  series: SeriesName;
+  right: number;
+}
+
+/** runs in which all 30 words got a first answer */
+function finishedRuns(log: Attempt[]): Finished[] {
+  const runs = new Map<number, { series: SeriesName; words: Map<string, boolean> }>();
+  for (const t of log) {
+    if (t.mission !== 'reeks' || t.judge === 'papa' || t.kind === 'extra' || !t.series || t.run === undefined) continue;
+    const run = runs.get(t.run) ?? { series: t.series, words: new Map<string, boolean>() };
+    if (!run.words.has(t.wordId)) run.words.set(t.wordId, t.correct);
+    runs.set(t.run, run);
+  }
+  return [...runs.values()]
+    .filter((r) => r.words.size >= RUN_SIZE)
+    .map((r) => ({ series: r.series, right: [...r.words.values()].filter(Boolean).length }));
+}
+
+export const seriesPoints = (log: Attempt[]) => finishedRuns(log).reduce((sum, r) => sum + r.right, 0);
+
+export function seriesStats(log: Attempt[]): Record<SeriesName, { finished: number; best: number }> {
+  const stats = Object.fromEntries(SERIES.map((s) => [s, { finished: 0, best: 0 }])) as Record<SeriesName, { finished: number; best: number }>;
+  for (const r of finishedRuns(log)) {
+    stats[r.series].finished += 1;
+    stats[r.series].best = Math.max(stats[r.series].best, r.right);
+  }
+  return stats;
+}
+
+export function mixedOpen(log: Attempt[]): boolean {
+  const stats = seriesStats(log);
+  return stats.verenkelen.best >= MIXED_AT && stats.verdubbelen.best >= MIXED_AT;
+}

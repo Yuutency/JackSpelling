@@ -9,12 +9,13 @@ interface Props {
   waiting?: number;
   onStart: () => void;
   onExtra: () => void;
+  onSeries?: () => void;
   onTeam: () => void;
   onIntro: () => void;
   children?: ComponentChildren;
 }
 
-export function Home({ name, progress, canPlay, waiting = 0, onStart, onExtra, onTeam, onIntro, children }: Props) {
+export function Home({ name, progress, canPlay, waiting = 0, onStart, onExtra, onSeries, onTeam, onIntro, children }: Props) {
   const { points, rank, nextRank, monsters } = progress;
   return (
     <div class="screen">
@@ -34,6 +35,7 @@ export function Home({ name, progress, canPlay, waiting = 0, onStart, onExtra, o
         </>
       )}
       <div class="row">
+        {onSeries && <button onClick={onSeries}>Spelreeksen</button>}
         <button onClick={onTeam}>Mijn elftal</button>
         <button onClick={onIntro}>Uitleg</button>
       </div>

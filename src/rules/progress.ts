@@ -1,3 +1,4 @@
+import { seriesPoints } from './series';
 import type { Attempt } from './types';
 
 export type Step = 1 | 2 | 3 | 4;
@@ -56,7 +57,8 @@ export function replay(log: Attempt[]): Progress {
   let streak = 0;
 
   for (const t of log) {
-    if (t.kind === 'extra') continue;
+    // series have their own points and no monsters
+    if (t.kind === 'extra' || t.mission === 'reeks') continue;
 
     if (t.judge === 'papa') {
       // a review of earlier writing: its day is the day of writing, and it never takes anything back
@@ -98,6 +100,8 @@ export function replay(log: Attempt[]): Progress {
       points += 5;
     }
   }
+
+  points += seriesPoints(log);
 
   const basis = [...monsters.values()].filter((m) => m.step === 4).length;
   return {

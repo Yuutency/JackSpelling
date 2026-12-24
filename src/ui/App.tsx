@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { WORDS } from '../data/words';
 import { dayKey, replay, waitingForPapa, type Rank } from '../rules/progress';
 import { allWords, extraRound, planRound, planWriting, type Item } from '../rules/round';
-import type { Attempt, CustomWord } from '../rules/types';
+import type { Attempt, CustomWord, Series } from '../rules/types';
 import { addAttempt, DB_BLOCKED, loadLog, loadMeta, loadWords, saveMeta, type Meta } from '../store/db';
 import { Celebration } from './Celebration';
 import { FirstStart } from './FirstStart';
@@ -10,10 +10,13 @@ import { HoldButton } from './HoldButton';
 import { Home } from './Home';
 import { Mission } from './Mission';
 import { Papa } from './Papa';
+import { Reeks } from './Reeks';
+import { Reeksen } from './Reeksen';
+import { newRun, runSteps, type Run } from '../rules/series';
 import { Team } from './Team';
 import { needsBackup } from '../store/backup';
 
-type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'play'; items: Item[]; extra: boolean; round: number };
+type View = { name: 'home' } | { name: 'team' } | { name: 'papa' } | { name: 'intro' } | { name: 'series' } | { name: 'run'; series: Series; run: Run } | { name: 'play'; items: Item[]; extra: boolean; round: number };
 
 export function App() {
   const [data, setData] = useState<{ meta: Meta; log: Attempt[]; own: CustomWord[] } | null>(null);
@@ -63,6 +66,19 @@ export function App() {
     setData((d) => d && { ...d, meta: { ...d.meta, celebrated: rank } });
   }
 
+  async function startSeries(series: Series) {
+    let run = meta.runs?.[series];
+    const open = run && runSteps(run, log).done < runSteps(run, log).steps.length;
+    if (!run || !open) {
+      run = newRun(series, Date.now());
+      const stored = await loadMeta();
+      const next = { ...stored, runs: { ...stored.runs, [series]: run } };
+      await saveMeta(next);
+      setData((d) => d && { ...d, meta: next });
+    }
+    setView({ name: 'run', series, run });
+  }
+
   const home = () => setView({ name: 'home' });
   const play = (items: Item[], extra = false) => setView({ name: 'play', items, extra, round: Date.now() });
   const today = () => dayKey(new Date());
@@ -71,6 +87,12 @@ export function App() {
   if (view.name === 'intro') return <FirstStart name={meta.name} onDone={home} />;
 
   const progress = replay(log);
+  if (view.name === 'series') {
+    return <Reeksen log={log} onStart={(s) => void startSeries(s).catch(() => setFailed(true))} onBack={home} />;
+  }
+  if (view.name === 'run') {
+    return <Reeks key={view.run.id} series={view.series} run={view.run} log={log} record={record} onDone={home} />;
+  }
   if (view.name === 'team') return <Team progress={progress} onBack={home} />;
   if (view.name === 'papa') return <Papa meta={meta} log={log} onChanged={reload} onBack={home} />;
   if (view.name === 'play') {
@@ -100,6 +122,7 @@ export function App() {
       canPlay={planRound(words, log, today()).length > 0 || planWriting(words, log, today()).length > 0}
       onStart={() => play(planRound(words, log, today()))}
       onExtra={() => play(extraRound(words, log, today()), true)}
+      onSeries={() => setView({ name: 'series' })}
       onTeam={() => setView({ name: 'team' })}
       onIntro={() => setView({ name: 'intro' })}
     >

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { forgetSpeechFailure, hasDutchVoice, speechFailed } from '../audio/speak';
 import { dayKey } from '../rules/progress';
+import { SERIES, TITLES } from '../data/pairs';
+import { RUN_SIZE, seriesStats } from '../rules/series';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
 import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
@@ -33,7 +35,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Resultaten');
   useEffect(() => void hasDutchVoice().then(setVoice), []);
 
-  const counted = log.filter((t) => t.kind !== 'extra' && t.judge !== 'papa');
+  const counted = log.filter((t) => t.kind !== 'extra' && t.judge !== 'papa' && t.mission !== 'reeks');
   const right = counted.filter((t) => t.correct).length;
   const words = new Map<string, { right: number; total: number }>();
   for (const t of counted) {
@@ -43,6 +45,9 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
     words.set(t.wordId, w);
   }
   const rows = [...words].sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total);
+
+  const series = seriesStats(log);
+  const hard = [...new Set(log.filter((t) => t.mission === 'reeks' && !t.correct).map((t) => t.wordId))];
 
   async function makeBackup() {
     await saveMeta({ ...meta, lastExport: dayKey(new Date()) });
@@ -105,6 +110,15 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
               </tbody>
             </table>
           )}
+        </>
+      )}
+      {tab === 'Resultaten' && (
+        <>
+          <h2>Spelreeksen</h2>
+          {SERIES.map((s) => (
+            <p key={s}>{`${TITLES[s]}: ${series[s].finished} keer uitgespeeld, beste ${series[s].best} van ${RUN_SIZE}`}</p>
+          ))}
+          {hard.length > 0 && <p>{`Nog moeilijk geweest: ${hard.join(', ')}`}</p>}
         </>
       )}
       {tab === 'Woorden' && <PapaWords onChanged={() => void onChanged()} />}

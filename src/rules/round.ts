@@ -116,7 +116,7 @@ export function planWriting(words: Word[], log: Attempt[], today: string, random
 
 export function extraRound(words: Word[], log: Attempt[], today: string, random = Math.random): Item[] {
   const { monsters } = replay(log);
-  const ids = new Set(log.filter((t) => t.day === today && t.judge !== 'papa').map((t) => t.wordId));
+  const ids = new Set(log.filter((t) => t.day === today && t.judge !== 'papa' && t.mission !== 'reeks').map((t) => t.wordId));
   return shuffle(words.filter((w) => w.answer && ids.has(w.id)), random)
     .slice(0, ROUND_SIZE)
     .map((word) => ({ word, kind: 'extra' as const, spoken: spoken(monsters.get(word.id)) }));
