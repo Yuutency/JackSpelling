@@ -5,6 +5,8 @@ export const CHOOSE_SIZE = 25;
 export const RUN_SIZE = 30;
 /** 8 out of 10 */
 export const MIXED_AT = 24;
+/** from this day a series scores once a day: its best run. Earlier runs keep every point. */
+export const CAP_FROM = '2026-12-31';
 
 /** one play of a series: the words are fixed, so he can stop and go on later */
 export interface Run {
@@ -54,23 +56,36 @@ export function runSteps(run: Run, log: Attempt[]): { steps: Step[]; done: numbe
 interface Finished {
   series: SeriesName;
   right: number;
+  /** day of the last first answer */
+  day: string;
 }
 
 /** runs in which all 30 words got a first answer */
 function finishedRuns(log: Attempt[]): Finished[] {
-  const runs = new Map<number, { series: SeriesName; words: Map<string, boolean> }>();
+  const runs = new Map<number, { series: SeriesName; day: string; words: Map<string, boolean> }>();
   for (const t of log) {
     if (t.mission !== 'reeks' || t.judge === 'papa' || t.kind === 'extra' || !t.series || t.run === undefined) continue;
-    const run = runs.get(t.run) ?? { series: t.series, words: new Map<string, boolean>() };
-    if (!run.words.has(t.wordId)) run.words.set(t.wordId, t.correct);
+    const run = runs.get(t.run) ?? { series: t.series, day: t.day, words: new Map<string, boolean>() };
+    if (!run.words.has(t.wordId)) {
+      run.words.set(t.wordId, t.correct);
+      run.day = t.day;
+    }
     runs.set(t.run, run);
   }
   return [...runs.values()]
     .filter((r) => r.words.size >= RUN_SIZE)
-    .map((r) => ({ series: r.series, right: [...r.words.values()].filter(Boolean).length }));
+    .map((r) => ({ series: r.series, day: r.day, right: [...r.words.values()].filter(Boolean).length }));
 }
 
-export const seriesPoints = (log: Attempt[]) => finishedRuns(log).reduce((sum, r) => sum + r.right, 0);
+export function seriesPoints(log: Attempt[]): number {
+  let free = 0;
+  const best = new Map<string, number>();
+  for (const r of finishedRuns(log)) {
+    if (r.day < CAP_FROM) free += r.right;
+    else best.set(`${r.day} ${r.series}`, Math.max(best.get(`${r.day} ${r.series}`) ?? 0, r.right));
+  }
+  return [...best.values()].reduce((sum, right) => sum + right, free);
+}
 
 export function seriesStats(log: Attempt[]): Record<SeriesName, { finished: number; best: number }> {
   const stats = Object.fromEntries(SERIES.map((s) => [s, { finished: 0, best: 0 }])) as Record<SeriesName, { finished: number; best: number }>;

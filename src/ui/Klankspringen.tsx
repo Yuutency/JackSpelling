@@ -6,6 +6,7 @@ import type { Item } from '../rules/round';
 import type { Attempt, Length } from '../rules/types';
 import { CaseClosed } from './CaseClosed';
 import { Celebration } from './Celebration';
+import { Gek } from './Gek';
 
 interface Props {
   items: Item[];
@@ -109,6 +110,7 @@ export function Klankspringen({ items, progress, record, onExtra, onDone, onFini
         </>
       ) : (
         <>
+          {result === 'juist' && <Gek />}
           <p class="big">{result === 'juist' ? 'Juist!' : 'Bijna! Luister nog eens'}</p>
           <button class="primary" onClick={() => {
             // a quick second tap must not skip the feedback

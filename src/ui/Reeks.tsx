@@ -3,10 +3,11 @@ import { explain, pairOf, RULES, TITLES, type SeriesName } from '../data/pairs';
 import { BIJNA, say, sayAll, stopSaying } from '../audio/say';
 import { LOCK_MS } from '../audio/speak';
 import { dayKey } from '../rules/progress';
-import { runSteps, type Run } from '../rules/series';
+import { runSteps, seriesPoints, type Run } from '../rules/series';
 import type { Attempt } from '../rules/types';
 import { addDrawing } from '../store/db';
 import { DrawPad } from './DrawPad';
+import { Gek } from './Gek';
 
 interface Props {
   series: SeriesName;
@@ -130,10 +131,12 @@ export function Reeks({ series, run, log, record, onDone }: Props) {
   }
 
   if (!step || !pair) {
+    const added = seriesPoints(log) - seriesPoints(log.filter((t) => t.run !== run.id));
+    const score = `${right} van ${run.words.length} juist`;
     return (
       <div class="screen">
         <h1>Reeks klaar!</h1>
-        <p class="big">{`${right} van ${run.words.length} juist: ${right} ${right === 1 ? 'punt' : 'punten'} erbij.`}</p>
+        <p class="big">{added === 0 && right > 0 ? `${score}. Je beste score van vandaag telt al.` : `${score}: ${added} ${added === 1 ? 'punt' : 'punten'} erbij.`}</p>
         <button class="primary" onClick={onDone}>Klaar</button>
       </div>
     );
@@ -177,6 +180,7 @@ export function Reeks({ series, run, log, record, onDone }: Props) {
             </div>
           ) : (
             <>
+              {result === 'juist' && <Gek />}
               <p class="big">{result === 'juist' ? 'Juist!' : 'Bijna! Luister nog eens'}</p>
               <p class="word small">{step.wordId}</p>
               {result === 'bijna' && <p class="big">{explain(pair)}</p>}

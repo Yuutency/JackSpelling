@@ -92,3 +92,38 @@ test('mixed opens after 24 of 30 in both series', () => {
   expect(mixedOpen([...playAll(a, 'verenkelen', 6), ...playAll(b, 'verdubbelen', 6)])).toBe(true);
   expect(seriesStats(playAll(a, 'verenkelen', 6)).verenkelen).toEqual({ finished: 1, best: 24 });
 });
+
+const playOn = (day: string, id: number, series: Series, wrong = 0) => {
+  const run = newRun(series, id);
+  return playAll(run, series, wrong).map((t) => ({ ...t, day }));
+};
+
+test('per series and day only the best run counts', () => {
+  const day = '2027-01-10';
+  const first = playOn(day, 1, 'verenkelen', 10);
+  const better = playOn(day, 2, 'verenkelen', 4);
+  const worse = playOn(day, 3, 'verenkelen', 20);
+  expect(replay(first).points).toBe(20);
+  expect(replay([...first, ...better]).points).toBe(26);
+  expect(replay([...first, ...better, ...worse]).points).toBe(26);
+});
+
+test('another day and another series count on their own', () => {
+  const log = [
+    ...playOn('2027-01-10', 1, 'verenkelen', 10),
+    ...playOn('2027-01-11', 2, 'verenkelen', 10),
+    ...playOn('2027-01-11', 3, 'verdubbelen', 5),
+  ];
+  expect(replay(log).points).toBe(65);
+});
+
+test('a run belongs to the day of its last first answer', () => {
+  const early = playOn('2027-01-10', 1, 'verenkelen', 10);
+  const overnight = playOn('2027-01-11', 2, 'verenkelen', 10).map((t, i) => (i === 0 ? { ...t, day: '2027-01-10' } : t));
+  expect(replay([...early, ...overnight]).points).toBe(40);
+});
+
+test('runs finished before the limit keep all their points', () => {
+  const day = '2026-12-30';
+  expect(replay([...playOn(day, 1, 'verenkelen'), ...playOn(day, 2, 'verenkelen')]).points).toBe(60);
+});

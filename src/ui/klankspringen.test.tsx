@@ -106,6 +106,7 @@ test('a wrong word says Bijna and comes back once, as extra', async () => {
   await hear();
   await answer('kort');
   expect(screen.getByText('Bijna! Luister nog eens')).toBeTruthy();
+  expect(document.querySelector('.gek')).toBeNull();
   fireEvent.click(button('Verder'));
   await flush();
   await hear();
@@ -198,4 +199,5 @@ test('an immediate second tap does not skip the feedback', async () => {
   fireEvent.click(button('Verder'));
   await flush();
   expect(screen.getByText('Juist!')).toBeTruthy();
+  expect(document.querySelector('.gek')).toBeTruthy();
 });

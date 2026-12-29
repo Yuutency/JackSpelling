@@ -53,7 +53,7 @@ Een ronde van 10 woorden: heeft het woord een lange of een korte klank?
 | Groot woord | De klinker waarover het gaat is geel gemarkeerd. |
 | **Nog eens horen** | Enkel bij woorden die nog nieuw zijn; die worden voorgelezen. Vanaf "Op de bank" leest hij zelf. |
 | **lang** / **kort** | Het antwoord. Werkt pas na het voorlezen of na 2 seconden. Op een toetsenbord: pijl links en pijl rechts. |
-| **Juist!** / **Bijna! Luister nog eens** | Na een fout hoor je het woord opnieuw en komt het later terug. |
+| **Juist!** / **Bijna! Luister nog eens** | Bij juist springt er een gekke emoticon op. Na een fout hoor je het woord opnieuw en komt het later terug. |
 | **Verder** | Volgende woord. |
 | **Stoppen** | Terug naar het startscherm. Alles is al bewaard. |
 
@@ -89,6 +89,9 @@ Een feestscherm: **Nieuwe rang: …!** met **Kies het gezinsspel of de film.** e
 | Klankridder | 50 |
 | Woordmeester | 150 |
 | Leeskampioen | 300 |
+| Meesterspits | 600 |
+| Aanvoerder | 1000 |
+| Voetballegende | 1500 |
 
 ## Mijn elftal
 
@@ -124,13 +127,14 @@ Een gescout monster is vaag, een basisspeler gloeit. Een monster gaat hoogstens 
 | Letterknoppen | Woorden 1 tot 25: kies **a** of **aa**, **n** of **nn**. |
 | **Nog eens horen** | Herhaalt het meervoud. |
 | **Klaar** | Bevestigt de keuze. |
+| **Juist!** | Met een gekke emoticon erboven. |
 | Uitleg na een fout | Bijvoorbeeld: "aa klinkt lang: ma-nen, met één a." Het woord komt later terug. |
 | **Verder** | Volgende woord. |
 | Schrijfvlak, **Wis**, **Kijk na**, **Juist** / **Nog oefenen** | Woorden 26 tot 30: het meervoud zelf schrijven. |
 | **Reeks klaar!** | Toont de score; nu pas komen de punten erbij. |
 | **Stoppen** | Later verder waar je was. |
 
-Punten: 1 per woord dat van de eerste keer juist was.
+Punten: 1 per woord dat van de eerste keer juist was. Per reeks telt één keer per dag: de beste score. Doet het kind het later die dag beter, dan komt het verschil erbij.
 
 ## Papahoek
 

@@ -80,6 +80,7 @@ test('he sees the singular, hears the plural, chooses the vowel', async () => {
   await click('Klaar');
   expect(saved).toEqual([expect.objectContaining({ wordId: 'manen', mission: 'reeks', series: 'verenkelen', run: 7, correct: true, kind: 'oefen' })]);
   expect(screen.getByText('Juist!')).toBeTruthy();
+  expect(document.querySelector('.gek')).toBeTruthy();
 });
 
 test('a wrong choice explains the rule and the word comes back', async () => {
@@ -90,6 +91,7 @@ test('a wrong choice explains the rule and the word comes back', async () => {
   await click('aa');
   await click('Klaar');
   expect(saved[0].correct).toBe(false);
+  expect(document.querySelector('.gek')).toBeNull();
   expect(screen.getByText('aa klinkt lang: ma-nen, met één a.')).toBeTruthy();
   expect(sayAll).toHaveBeenCalledWith(['Bijna! Luister nog eens', 'manen']);
   await moment();
@@ -212,4 +214,35 @@ test('papa sees only words that were wrong the last time', async () => {
   render(<Papa meta={{ name: 'Sam', introSeen: true }} log={log} onChanged={() => {}} onBack={() => {}} />);
   await flush();
   expect(screen.getByText('Nog moeilijk: ramen')).toBeTruthy();
+});
+
+async function finishOn(day: Date, start: Attempt[]) {
+  const shift = day.getTime() - Date.now();
+  const real = Date.now.bind(Date);
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => real() + shift);
+  render(<Harness start={start} />);
+  await flush();
+  await moment();
+  await click('Verder waar je was');
+  fireEvent.pointerDown(screen.getByLabelText('Schrijfvlak'), { pointerType: 'pen', pointerId: 1 });
+  await flush();
+  await click('Kijk na');
+  await moment();
+  await click('Juist');
+  await screen.findByText('Reeks klaar!');
+  clock.mockRestore();
+}
+
+/** an earlier finished run of the same series, on 10 January 2027 */
+const earlier = (wrong: number): Attempt[] => answered(30).map((t, i) => ({ ...t, day: '2027-01-10', run: 6, correct: i >= wrong }));
+const current = () => answered(29).map((t) => ({ ...t, day: '2027-01-10' }));
+
+test('a better run of the same day adds only the difference', async () => {
+  await finishOn(new Date(2027, 0, 10, 12), [...earlier(10), ...current()]);
+  expect(screen.getByText('30 van 30 juist: 10 punten erbij.')).toBeTruthy();
+});
+
+test('a run that is no better says the best score already counts', async () => {
+  await finishOn(new Date(2027, 0, 10, 12), [...earlier(0), ...current()]);
+  expect(screen.getByText('30 van 30 juist. Je beste score van vandaag telt al.')).toBeTruthy();
 });

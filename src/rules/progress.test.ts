@@ -61,7 +61,10 @@ describe('points', () => {
     // n correct in a row = n + 5 * floor(n / 10) points
     expect(replay(many(34))).toMatchObject({ points: 49, rank: null, nextRank: { name: 'Klankridder', at: 50 } });
     expect(replay(many(35))).toMatchObject({ points: 50, rank: 'Klankridder' });
-    expect(replay(many(200))).toMatchObject({ points: 300, rank: 'Leeskampioen', nextRank: null });
+    expect(replay(many(200))).toMatchObject({ points: 300, rank: 'Leeskampioen', nextRank: { name: 'Meesterspits', at: 600 } });
+    expect(replay(many(400))).toMatchObject({ points: 600, rank: 'Meesterspits' });
+    expect(replay(many(670))).toMatchObject({ points: 1005, rank: 'Aanvoerder' });
+    expect(replay(many(1000))).toMatchObject({ points: 1500, rank: 'Voetballegende', nextRank: null });
   });
 
   test('12 basisspelers make one full team and one over', () => {

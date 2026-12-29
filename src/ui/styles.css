@@ -20,7 +20,9 @@ button:disabled { opacity: 0.35; }
 .monster.step-4 { filter: drop-shadow(0 0 8px #fab005); }
 .celebrate { animation: pop 0.4s ease-out; }
 @keyframes pop { from { transform: scale(0.9); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .celebrate { animation: none; } }
+.gek { font-size: 4rem; line-height: 1; animation: hop 0.5s ease-out; }
+@keyframes hop { 40% { transform: translateY(-18px) rotate(-8deg); } 70% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .celebrate, .gek { animation: none; } }
 table { border-collapse: collapse; font-size: 1.1rem; }
 td, th { padding: 6px 14px; border-bottom: 1px solid #ddd; text-align: left; }
 .hold { touch-action: none; font-size: 1rem; border-color: #ccc; color: #666; }

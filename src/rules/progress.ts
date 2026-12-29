@@ -2,7 +2,7 @@ import { seriesPoints } from './series';
 import type { Attempt } from './types';
 
 export type Step = 1 | 2 | 3 | 4;
-export type Rank = 'Klankridder' | 'Woordmeester' | 'Leeskampioen';
+export type Rank = 'Klankridder' | 'Woordmeester' | 'Leeskampioen' | 'Meesterspits' | 'Aanvoerder' | 'Voetballegende';
 export interface Monster {
   wordId: string;
   step: Step;
@@ -30,6 +30,9 @@ const RANKS: { name: Rank; at: number }[] = [
   { name: 'Klankridder', at: 50 },
   { name: 'Woordmeester', at: 150 },
   { name: 'Leeskampioen', at: 300 },
+  { name: 'Meesterspits', at: 600 },
+  { name: 'Aanvoerder', at: 1000 },
+  { name: 'Voetballegende', at: 1500 },
 ];
 
 export function dayKey(d: Date): string {
