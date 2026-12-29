@@ -1,0 +1,629 @@
+{
+ "app": "woordagent",
+ "version": 2,
+ "exportedAt": "2026-12-30T12:00:00.000Z",
+ "meta": {
+  "name": "Sam",
+  "introSeen": true,
+  "celebrated": "Meesterspits",
+  "runs": {
+   "flits": {
+    "id": 9,
+    "words": [
+     "trein",
+     "klein",
+     "geit",
+     "plein",
+     "reis",
+     "zeil",
+     "eik",
+     "ijs",
+     "fijn",
+     "rijst",
+     "pijl",
+     "bijl",
+     "kijk",
+     "tijger",
+     "vijf"
+    ],
+    "series": "flits"
+   }
+  }
+ },
+ "attempts": [
+  {
+   "at": 1797933600000,
+   "day": "2026-12-22",
+   "wordId": "maan",
+   "mission": "klankspringen",
+   "correct": true,
+   "judge": "app",
+   "kind": "monster"
+  },
+  {
+   "at": 1797933600000,
+   "day": "2026-12-22",
+   "wordId": "man",
+   "mission": "klankspringen",
+   "correct": true,
+   "judge": "app",
+   "kind": "monster"
+  },
+  {
+   "at": 1798020000000,
+   "day": "2026-12-23",
+   "wordId": "maan",
+   "mission": "klankspringen",
+   "correct": true,
+   "judge": "app",
+   "kind": "monster"
+  },
+  {
+   "at": 1798020000000,
+   "day": "2026-12-23",
+   "wordId": "maan",
+   "mission": "schrijven",
+   "correct": true,
+   "judge": "self",
+   "kind": "monster",
+   "ref": "d1"
+  },
+  {
+   "at": 1798020000000,
+   "day": "2026-12-23",
+   "wordId": "maan",
+   "mission": "schrijven",
+   "correct": true,
+   "judge": "papa",
+   "kind": "monster",
+   "ref": "d1"
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "manen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "ramen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "bomen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "boten",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "muren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "taken",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "schapen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "stenen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "peren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "zepen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "uren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "ogen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "bonen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "kranen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "scholen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "straten",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "benen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "jaren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "beren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "tenen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "weken",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "noten",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "oren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "vuren",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "sturen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "haken",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "zagen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "platen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "palen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798106400000,
+   "day": "2026-12-24",
+   "wordId": "bogen",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "app",
+   "kind": "oefen",
+   "series": "verenkelen",
+   "run": 7
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "trein",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f0"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "klein",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f1"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "geit",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f2"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "plein",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f3"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "reis",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f4"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "zeil",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f5"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "eik",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f6"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "ijs",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f7"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "fijn",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f8"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "rijst",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f9"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "pijl",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f10"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "bijl",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f11"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "kijk",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f12"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "tijger",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f13"
+  },
+  {
+   "at": 1798624800000,
+   "day": "2026-12-30",
+   "wordId": "vijf",
+   "mission": "reeks",
+   "correct": true,
+   "judge": "self",
+   "kind": "oefen",
+   "series": "flits",
+   "run": 9,
+   "ref": "f14"
+  }
+ ],
+ "words": [
+  {
+   "id": "trein",
+   "text": "trein",
+   "addedAt": 1
+  },
+  {
+   "id": "boek",
+   "text": "boek",
+   "answer": "lang",
+   "vowel": [
+    1,
+    3
+   ],
+   "addedAt": 2
+  }
+ ],
+ "recordings": [
+  {
+   "text": "maan",
+   "type": "audio/webm",
+   "data": "aGFsbG8="
+  }
+ ],
+ "drawings": [
+  {
+   "id": "d1",
+   "wordId": "maan",
+   "day": "2026-12-23",
+   "at": 1,
+   "reviewed": false,
+   "png": {
+    "type": "image/png",
+    "data": "aGFsbG8="
+   }
+  }
+ ]
+}

@@ -2,6 +2,7 @@ import {
   getRecording, listRecordings, loadDrawings, loadLog, loadMeta, loadWords, type BackupData, type Meta,
 } from './db';
 import type { Attempt, CustomWord, Drawing } from '../rules/types';
+import { version as APP_VERSION } from '../../package.json';
 
 export class BackupError extends Error {}
 
@@ -30,6 +31,7 @@ export async function exportBackup(): Promise<string> {
   return JSON.stringify({
     app: 'woordagent',
     version: 2,
+    appVersion: APP_VERSION,
     exportedAt: new Date().toISOString(),
     meta: await loadMeta(),
     attempts: await loadLog(),
@@ -76,6 +78,23 @@ export function parseBackup(text: string): BackupData {
   if (!isObject(data) || data.app !== 'woordagent') {
     throw new BackupError('Dit is geen back-up van Woordagent.');
   }
+  try {
+    return read(data);
+  } catch (e) {
+    // from a newer app: say so instead of calling the file damaged
+    const made = data.appVersion;
+    if (typeof made === 'string' && newer(made, APP_VERSION)) {
+      throw new BackupError(`Deze back-up komt van versie ${made} en deze app is versie ${APP_VERSION}. Laad eerst de nieuwe versie.`);
+    }
+    throw e;
+  }
+}
+
+function newer(a: string, b: string): boolean {
+  return a.localeCompare(b, undefined, { numeric: true }) > 0;
+}
+
+function read(data: Record<string, unknown>): BackupData {
   if (data.version !== 1 && data.version !== 2) {
     throw new BackupError('Deze back-up komt van een andere versie van de app.');
   }

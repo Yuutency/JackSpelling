@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"], "strict": true, "noEmit": true,
-    "jsx": "react-jsx", "jsxImportSource": "preact", "skipLibCheck": true,
+    "jsx": "react-jsx", "jsxImportSource": "preact", "skipLibCheck": true, "resolveJsonModule": true,
     "types": ["vite/client"]
   },
   "include": ["src"]

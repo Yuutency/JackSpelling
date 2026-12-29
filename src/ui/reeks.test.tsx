@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { useState } from 'preact/hooks';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { say, sayAll } from '../audio/say';
+import pkg from '../../package.json';
 import { App } from './App';
 import { Reeks } from './Reeks';
 import { Reeksen } from './Reeksen';
@@ -270,4 +271,10 @@ test('papa sees the flits results out of 15 and can record the weetwoorden', asy
   render(<PapaRecordings name="Sam" />);
   await flush();
   expect(screen.getByText('kauwgom')).toBeTruthy();
+});
+
+test('the papahoek shows the version of the app', async () => {
+  render(<Papa meta={{ name: 'Sam', introSeen: true }} log={[]} onChanged={() => {}} onBack={() => {}} />);
+  await flush();
+  expect(screen.getByText(`Versie ${pkg.version}`)).toBeTruthy();
 });

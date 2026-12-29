@@ -196,6 +196,29 @@ Toont elk geschreven woord naast het juiste woord, met **Goed** en **Niet goed**
 | **Back-up maken** | Bewaart alles in één bestand in Downloads. |
 | **Back-up terugzetten** | Kies een bestand; na bevestiging vervangt het de huidige voortgang. |
 
+## Versies en back-ups
+
+Elke wijziging aan de app krijgt een nieuw versienummer. Het staat in de papahoek (**Versie …**) en in elke back-up.
+
+```bash
+npm run versie -- "wat er veranderde"              # 0.5.0 -> 0.5.1
+npm run versie -- "nieuw spel" --groter            # 0.5.1 -> 0.6.0
+npm run versie -- "nieuw formaat" --breekt=0.1.0   # back-ups van 0.1.0 worden niet meer gelezen
+```
+
+Doe dat als laatste stap. Zonder nieuw nummer falen de testen, en dan wordt er niet gepubliceerd.
+
+In `src/store/backups/` staat per versie een voorbeeldback-up. Een test zet ze allemaal terug. Wijzig die bestanden nooit; voeg er een toe wanneer een back-up nieuwe gegevens bevat.
+
+| Back-up gemaakt met | Terugzetten in de huidige app | Terugzetten in een oudere app |
+|---|---|---|
+| 0.1.0 | ja | ja |
+| 0.2.0 | ja | niet in 0.1.0 |
+| 0.3.0 | ja | niet vóór 0.3.0 zodra er een spelreeks gespeeld is |
+| 0.4.0 en later | ja | niet vóór 0.4.0 zodra de Flitsmissie gespeeld is |
+
+**Nog niets brak voor de huidige app:** elke versie leest alle oudere back-ups.
+
 ## Installeren op een Android-tablet
 
 1. Open de link in Chrome.

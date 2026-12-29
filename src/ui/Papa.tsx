@@ -10,6 +10,7 @@ import { PapaReview } from './PapaReview';
 import { PapaRecordings } from './PapaRecordings';
 import { PapaWords } from './PapaWords';
 import { loadNewVersion } from './update';
+import { version } from '../../package.json';
 
 const TABS = ['Resultaten', 'Woorden', 'Opnames', 'Nakijken', 'Back-up'] as const;
 
@@ -150,6 +151,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
       )}
       {message && <p>{message}</p>}
       <button onClick={() => void update()}>Nieuwe versie laden</button>
+      <p>{`Versie ${version}`}</p>
       <button class="primary" onClick={onBack}>Terug</button>
       <button class="danger" onClick={() => void wipe()}>Alles wissen</button>
     </div>

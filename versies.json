@@ -1,0 +1,28 @@
+[
+  {
+    "versie": "0.5.0",
+    "datum": "2026-12-30",
+    "wat": "Versienummer in de app en in back-ups; test op oude back-ups",
+    "code": "3d4745a3c91bcb71"
+  },
+  {
+    "versie": "0.4.0",
+    "datum": "2026-12-30",
+    "wat": "Langer seizoen, gekke emoticon, Flitsmissie"
+  },
+  {
+    "versie": "0.3.0",
+    "datum": "2026-12-24",
+    "wat": "Spelreeksen en de knop Nieuwe versie laden"
+  },
+  {
+    "versie": "0.2.0",
+    "datum": "2026-12-22",
+    "wat": "Schrijfmissie, eigen woorden, opnames (back-upformaat 2)"
+  },
+  {
+    "versie": "0.1.0",
+    "datum": "2026-12-22",
+    "wat": "Eerste versie (back-upformaat 1)"
+  }
+]
