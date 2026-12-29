@@ -3,6 +3,7 @@ import { PAIRS, explain, pairOf } from '../data/pairs';
 import { replay, waitingForPapa } from './progress';
 import { extraRound } from './round';
 import { WORDS } from '../data/words';
+import { WEETWOORDEN } from '../data/weetwoorden';
 import { newRun, runSteps, seriesStats, mixedOpen, CHOOSE_SIZE, RUN_SIZE, type Run } from './series';
 import type { Attempt, Series } from './types';
 
@@ -126,4 +127,43 @@ test('a run belongs to the day of its last first answer', () => {
 test('runs finished before the limit keep all their points', () => {
   const day = '2026-12-30';
   expect(replay([...playOn(day, 1, 'verenkelen'), ...playOn(day, 2, 'verenkelen')]).points).toBe(60);
+});
+
+test('built-in weetwoorden: enough, unique, none of the test words', () => {
+  expect(new Set(WEETWOORDEN).size).toBe(WEETWOORDEN.length);
+  expect(WEETWOORDEN.length).toBeGreaterThanOrEqual(30);
+  for (const w of WEETWOORDEN) expect(TEST_WORDS).not.toContain(w);
+});
+
+test('a flits run has 15 different words, pasted ones first', () => {
+  const run = newRun('flits', 1, Math.random, ['fiets', 'trein']);
+  expect(run.series).toBe('flits');
+  expect(new Set(run.words).size).toBe(15);
+  expect(run.words.slice(0, 2).sort()).toEqual(['fiets', 'trein']);
+  const own = Array.from({ length: 20 }, (_, i) => `eigen${i}`);
+  expect(newRun('flits', 2, Math.random, own).words.every((w) => own.includes(w))).toBe(true);
+});
+
+const write = (run: Run, wordId: string, correct = true, repeat = false): Attempt => ({ ...answer(run, 'flits', wordId, correct, repeat), judge: 'self' });
+
+test('flits: every word is written, a wrong one comes back at the end', () => {
+  const run = newRun('flits', 1);
+  expect(runSteps(run, []).steps).toHaveLength(15);
+  expect(runSteps(run, []).steps.every((s) => s.mode === 'schrijf' && !s.repeat)).toBe(true);
+  const log = run.words.map((w, i) => write(run, w, i !== 0));
+  const after = runSteps(run, log);
+  expect(after.steps).toHaveLength(16);
+  expect(after.steps[after.done]).toEqual({ wordId: run.words[0], mode: 'schrijf', repeat: true });
+  expect(runSteps(run, [...log, write(run, run.words[0], true, true)]).done).toBe(16);
+});
+
+test('flits points: after 15 words, the best run of a day', () => {
+  const play = (id: number, wrong: number) => {
+    const run = newRun('flits', id);
+    return run.words.map((w, i) => ({ ...write(run, w, i >= wrong), day: '2027-01-10' }));
+  };
+  expect(replay(play(1, 3).slice(0, -1)).points).toBe(0);
+  expect(replay(play(1, 3)).points).toBe(12);
+  expect(replay([...play(1, 3), ...play(2, 1)]).points).toBe(14);
+  expect(seriesStats(play(1, 3)).flits).toEqual({ finished: 1, best: 12 });
 });

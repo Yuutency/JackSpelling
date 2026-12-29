@@ -11,7 +11,7 @@ import { pairOf } from '../data/pairs';
 import { replay } from '../rules/progress';
 import { CHOOSE_SIZE, type Run } from '../rules/series';
 import type { Attempt } from '../rules/types';
-import { addDrawing, emptyData, loadDrawings, loadLog, loadMeta, replaceAll, saveMeta, addAttempt } from '../store/db';
+import { addDrawing, emptyData, loadDrawings, loadLog, loadMeta, replaceAll, saveMeta, saveWord, addAttempt } from '../store/db';
 import { exportBackup, parseBackup } from '../store/backup';
 import { PapaReview } from './PapaReview';
 import { PapaRecordings } from './PapaRecordings';
@@ -245,4 +245,29 @@ test('a better run of the same day adds only the difference', async () => {
 test('a run that is no better says the best score already counts', async () => {
   await finishOn(new Date(2027, 0, 10, 12), [...earlier(0), ...current()]);
   expect(screen.getByText('30 van 30 juist. Je beste score van vandaag telt al.')).toBeTruthy();
+});
+
+test('from home: the Flitsmissie starts with the words papa pasted', async () => {
+  await saveMeta({ name: 'Sam', introSeen: true });
+  await saveWord({ id: 'fiets', text: 'fiets', addedAt: 1 });
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Spelreeksen' }));
+  await flush();
+  expect(screen.getByText('30 woorden per reeks, 15 in de Flitsmissie. De punten komen op het einde.')).toBeTruthy();
+  await click(/Flitsmissie/);
+  await flush();
+  const run = (await loadMeta()).runs!.flits!;
+  expect(run.words).toHaveLength(15);
+  expect(run.words[0]).toBe('fiets');
+  expect(screen.getByRole('heading', { name: 'Flitsmissie' })).toBeTruthy();
+});
+
+test('papa sees the flits results out of 15 and can record the weetwoorden', async () => {
+  const { unmount } = render(<Papa meta={{ name: 'Sam', introSeen: true }} log={[]} onChanged={() => {}} onBack={() => {}} />);
+  await flush();
+  expect(screen.getByText('Flitsmissie: 0 keer uitgespeeld, beste 0 van 15')).toBeTruthy();
+  unmount();
+  render(<PapaRecordings name="Sam" />);
+  await flush();
+  expect(screen.getByText('kauwgom')).toBeTruthy();
 });

@@ -37,12 +37,12 @@ export function explain({ rule, head, vowel, end }: Pair): string {
     : `${vowel} klinkt kort: ${head}${vowel}${end}-${end}en, met twee keer ${end}.`;
 }
 
-export type SeriesName = Rule | 'gemengd';
+export type SeriesName = Rule | 'gemengd' | 'flits';
 
-export const SERIES: SeriesName[] = ['verenkelen', 'verdubbelen', 'gemengd'];
+export const SERIES: SeriesName[] = ['verenkelen', 'verdubbelen', 'gemengd', 'flits'];
 
 export const TITLES: Record<SeriesName, string> = {
-  verenkelen: 'Verenkelen', verdubbelen: 'Verdubbelen', gemengd: 'Gemengd',
+  verenkelen: 'Verenkelen', verdubbelen: 'Verdubbelen', gemengd: 'Gemengd', flits: 'Flitsmissie',
 };
 
 /** read aloud before a series starts; papa can record them */
@@ -50,4 +50,5 @@ export const RULES: Record<SeriesName, string> = {
   verenkelen: 'Aan het einde van een klankgroep schrijf je een lange klank met één letter. Eén maan, twee manen.',
   verdubbelen: 'Blijft de klank kort? Dan schrijf je de letter erna twee keer. Eén man, twee mannen.',
   gemengd: 'Nu kies je zelf. Lange klank: één klinker. Korte klank: twee medeklinkers.',
+  flits: 'Kijk goed. Het woord verdwijnt. Schrijf het dan zelf.',
 };

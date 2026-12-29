@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { PHRASES } from '../audio/say';
 import { PAIRS, RULES, SERIES } from '../data/pairs';
+import { WEETWOORDEN } from '../data/weetwoorden';
 import { WORDS } from '../data/words';
 import { listRecordings, loadWords } from '../store/db';
 import { introBlocks } from './intro';
@@ -20,7 +21,7 @@ export function PapaRecordings({ name }: { name: string }) {
   })(), []);
   if (!atOpen) return null;
 
-  const words = [...new Set([...own, ...WORDS.map((w) => w.text), ...PAIRS.map((p) => p.plural)])];
+  const words = [...new Set([...own, ...WORDS.map((w) => w.text), ...PAIRS.map((p) => p.plural), ...WEETWOORDEN])];
   const sentences = [...introBlocks(name).map((b) => b.join(' ')), ...PHRASES, ...SERIES.map((s) => RULES[s])];
   const items = [...words.filter((w) => !atOpen.has(w)), ...words.filter((w) => atOpen.has(w)), ...sentences];
   const done = items.filter((t) => recorded.includes(t)).length;

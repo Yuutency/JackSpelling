@@ -10,6 +10,7 @@ import { HoldButton } from './HoldButton';
 import { Home } from './Home';
 import { Mission } from './Mission';
 import { Papa } from './Papa';
+import { Flits } from './Flits';
 import { Reeks } from './Reeks';
 import { Reeksen } from './Reeksen';
 import { newRun, runSteps, type Run } from '../rules/series';
@@ -70,7 +71,7 @@ export function App() {
     let run = meta.runs?.[series];
     const open = run && runSteps(run, log).done < runSteps(run, log).steps.length;
     if (!run || !open) {
-      run = newRun(series, Date.now());
+      run = newRun(series, Date.now(), Math.random, own.map((w) => w.text));
       const stored = await loadMeta();
       const next = { ...stored, runs: { ...stored.runs, [series]: run } };
       await saveMeta(next);
@@ -91,6 +92,7 @@ export function App() {
     return <Reeksen log={log} onStart={(s) => void startSeries(s).catch(() => setFailed(true))} onBack={home} />;
   }
   if (view.name === 'run') {
+    if (view.series === 'flits') return <Flits key={view.run.id} run={view.run} log={log} record={record} onDone={home} />;
     return <Reeks key={view.run.id} series={view.series} run={view.run} log={log} record={record} onDone={home} />;
   }
   if (view.name === 'team') return <Team progress={progress} onBack={home} />;

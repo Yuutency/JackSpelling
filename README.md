@@ -9,7 +9,7 @@ Een spel om spelling en technisch lezen te oefenen, voor een kind van ongeveer 8
 ```
 Eerste start ──► Startscherm
                    ├── Start missie ──► Klankspringen ──► Schrijfmissie ──► Zaak gesloten
-                   ├── Spelreeksen ───► Verenkelen · Verdubbelen · Gemengd
+                   ├── Spelreeksen ───► Verenkelen · Verdubbelen · Gemengd · Flitsmissie
                    ├── Mijn elftal
                    ├── Uitleg
                    └── Papa (lang indrukken) ──► Papahoek
@@ -36,7 +36,7 @@ Eerste start ──► Startscherm
 | **Start missie** | Begint de missie van vandaag. |
 | **Zaak gesloten voor vandaag!** | Vervangt "Start missie" als vandaag gedaan is. |
 | **Nog een ronde (zonder punten)** | Vrij oefenen met de woorden van vandaag. |
-| **Spelreeksen** | Verenkelen, verdubbelen en gemengd. |
+| **Spelreeksen** | Verenkelen, verdubbelen, gemengd en de Flitsmissie. |
 | **Mijn elftal** | De verzamelde monsters. |
 | **Uitleg** | De uitleg van de eerste start. |
 | **Papa: … om na te kijken** | Verschijnt als er geschreven woorden wachten. |
@@ -135,6 +135,19 @@ Een gescout monster is vaag, een basisspeler gloeit. Een monster gaat hoogstens 
 | **Stoppen** | Later verder waar je was. |
 
 Punten: 1 per woord dat van de eerste keer juist was. Per reeks telt één keer per dag: de beste score. Doet het kind het later die dag beter, dan komt het verschil erbij.
+
+### Flitsmissie (weetwoorden)
+
+15 woorden die je moet onthouden (ei/ij, au/ou, ch). De woorden die papa plakte komen eerst.
+
+| Element | Wat het doet |
+|---|---|
+| **Kijk goed.** + woord | Het woord staat 4 seconden in beeld en wordt voorgelezen. |
+| Schrijfvlak, **Nog eens horen**, **Wis** | Daarna schrijft het kind het woord zelf. |
+| **Kijk na**, **Juist** / **Nog oefenen** | Het kind oordeelt zelf; papa kijkt later na. Een fout woord komt op het einde terug. |
+| **Juist!** | Met een gekke emoticon. |
+
+Punten: zoals bij de andere reeksen. Er zijn geen monsters.
 
 ## Papahoek
 

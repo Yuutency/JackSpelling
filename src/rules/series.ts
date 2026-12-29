@@ -1,8 +1,12 @@
 import { PAIRS, SERIES, type Rule, type SeriesName } from '../data/pairs';
+import { WEETWOORDEN } from '../data/weetwoorden';
 import type { Attempt } from './types';
 
 export const CHOOSE_SIZE = 25;
 export const RUN_SIZE = 30;
+/** writing takes longer than choosing */
+export const FLITS_SIZE = 15;
+export const runSize = (series: SeriesName) => (series === 'flits' ? FLITS_SIZE : RUN_SIZE);
 /** 8 out of 10 */
 export const MIXED_AT = 24;
 /** from this day a series scores once a day: its best run. Earlier runs keep every point. */
@@ -12,6 +16,8 @@ export const CAP_FROM = '2026-12-31';
 export interface Run {
   id: number;
   words: string[];
+  /** every word is written: no choosing */
+  series?: 'flits';
 }
 
 export interface Step {
@@ -21,12 +27,21 @@ export interface Step {
   repeat: boolean;
 }
 
-function pick(rule: Rule, count: number, random: () => number): string[] {
-  const pool = PAIRS.filter((p) => p.rule === rule).map((p) => p.plural);
-  return Array.from({ length: count }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
+function draw(words: string[], count: number, random: () => number): string[] {
+  const pool = [...words];
+  return Array.from({ length: Math.min(count, pool.length) }, () => pool.splice(Math.floor(random() * pool.length), 1)[0]);
 }
 
-export function newRun(series: SeriesName, id: number, random = Math.random): Run {
+const pick = (rule: Rule, count: number, random: () => number) =>
+  draw(PAIRS.filter((p) => p.rule === rule).map((p) => p.plural), count, random);
+
+/** `own` are the words papa pasted: the Flitsmissie takes those first */
+export function newRun(series: SeriesName, id: number, random = Math.random, own: string[] = []): Run {
+  if (series === 'flits') {
+    const first = draw(own, FLITS_SIZE, random);
+    const rest = draw(WEETWOORDEN.filter((w) => !first.includes(w)), FLITS_SIZE - first.length, random);
+    return { id, words: [...first, ...rest], series };
+  }
   if (series !== 'gemengd') return { id, words: pick(series, RUN_SIZE, random) };
   const half = RUN_SIZE / 2;
   const mixed = [...pick('verenkelen', half, random), ...pick('verdubbelen', half, random)];
@@ -44,13 +59,19 @@ export function runSteps(run: Run, log: Attempt[]): { steps: Step[]; done: numbe
   const answers = answersOf(run, log);
   const first = answers.filter((t) => t.kind !== 'extra');
   const wrong = new Set(first.filter((t) => !t.correct).map((t) => t.wordId));
+  const right = first.filter((t) => t.correct).length;
+  if (run.series === 'flits') {
+    const write = (wordId: string, repeat: boolean): Step => ({ wordId, mode: 'schrijf', repeat });
+    const steps = [...run.words.map((w) => write(w, false)), ...run.words.filter((w) => wrong.has(w)).map((w) => write(w, true))];
+    return { steps, done: answers.length, right };
+  }
   const chosen = run.words.slice(0, CHOOSE_SIZE);
   const steps: Step[] = [
     ...chosen.map((wordId) => ({ wordId, mode: 'kies' as const, repeat: false })),
     ...chosen.filter((w) => wrong.has(w)).map((wordId) => ({ wordId, mode: 'kies' as const, repeat: true })),
     ...run.words.slice(CHOOSE_SIZE).map((wordId) => ({ wordId, mode: 'schrijf' as const, repeat: false })),
   ];
-  return { steps, done: answers.length, right: first.filter((t) => t.correct).length };
+  return { steps, done: answers.length, right };
 }
 
 interface Finished {
@@ -60,7 +81,7 @@ interface Finished {
   day: string;
 }
 
-/** runs in which all 30 words got a first answer */
+/** runs in which every word got a first answer */
 function finishedRuns(log: Attempt[]): Finished[] {
   const runs = new Map<number, { series: SeriesName; day: string; words: Map<string, boolean> }>();
   for (const t of log) {
@@ -73,7 +94,7 @@ function finishedRuns(log: Attempt[]): Finished[] {
     runs.set(t.run, run);
   }
   return [...runs.values()]
-    .filter((r) => r.words.size >= RUN_SIZE)
+    .filter((r) => r.words.size >= runSize(r.series))
     .map((r) => ({ series: r.series, day: r.day, right: [...r.words.values()].filter(Boolean).length }));
 }
 

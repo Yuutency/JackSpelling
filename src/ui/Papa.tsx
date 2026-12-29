@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { forgetSpeechFailure, hasDutchVoice, speechFailed } from '../audio/speak';
 import { dayKey } from '../rules/progress';
 import { SERIES, TITLES } from '../data/pairs';
-import { RUN_SIZE, seriesStats } from '../rules/series';
+import { runSize, seriesStats } from '../rules/series';
 import type { Attempt } from '../rules/types';
 import { BackupError, exportBackup, parseBackup } from '../store/backup';
 import { emptyData, replaceAll, saveMeta, type Meta } from '../store/db';
@@ -129,7 +129,7 @@ export function Papa({ meta, log, onChanged, onBack }: Props) {
         <>
           <h2>Spelreeksen</h2>
           {SERIES.map((s) => (
-            <p key={s}>{`${TITLES[s]}: ${series[s].finished} keer uitgespeeld, beste ${series[s].best} van ${RUN_SIZE}`}</p>
+            <p key={s}>{`${TITLES[s]}: ${series[s].finished} keer uitgespeeld, beste ${series[s].best} van ${runSize(s)}`}</p>
           ))}
           {hard.length > 0 && <p>{`Nog moeilijk: ${hard.join(', ')}`}</p>}
         </>
